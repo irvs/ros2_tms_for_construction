@@ -93,11 +93,12 @@
                             <AlwaysSuccess/>
                         </IfThenElse>
                         <Sequence>
+                            <!-- 次区間の決定: passing_dump にキーがある区間 (離合区間) を優先 -->
                             <Sequence>
                                 <IfThenElse>
                                     <Action ID="MongoDictArrayReader" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" output_port="is_passing_in_main" output_type="len" search_key="{related_point_main}"/>
                                     <Sequence>
-                                        <Action ID="SetLocalBlackboard" output_key="is_wait" value="true"/>
+                                        <Action ID="SetLocalBlackboard" output_key="has_passing" value="true"/>
                                         <Action ID="SetLocalBlackboard" output_key="next_section" value="main_section"/>
                                     </Sequence>
                                     <Sequence>
@@ -107,100 +108,53 @@
                                                 <IfThenElse>
                                                     <Action ID="MongoDictArrayReader" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" output_port="is_passing_in_sub" output_type="len" search_key="{related_point_sub}"/>
                                                     <Sequence>
-                                                        <Action ID="SetLocalBlackboard" output_key="is_wait" value="true"/>
+                                                        <Action ID="SetLocalBlackboard" output_key="has_passing" value="true"/>
                                                         <Action ID="SetLocalBlackboard" output_key="next_section" value="sub_section"/>
                                                     </Sequence>
                                                     <Sequence>
-                                                        <Action ID="SetLocalBlackboard" output_key="is_wait" value="false"/>
+                                                        <Action ID="SetLocalBlackboard" output_key="has_passing" value="false"/>
                                                         <Action ID="SetLocalBlackboard" output_key="next_section" value="main_section"/>
                                                     </Sequence>
                                                 </IfThenElse>
                                             </Sequence>
                                             <Sequence>
-                                                <Action ID="SetLocalBlackboard" output_key="is_wait" value="false"/>
+                                                <Action ID="SetLocalBlackboard" output_key="has_passing" value="false"/>
                                                 <Action ID="SetLocalBlackboard" output_key="next_section" value="main_section"/>
                                             </Sequence>
                                         </IfThenElse>
                                     </Sequence>
                                 </IfThenElse>
                             </Sequence>
-                            <!-- 離合待ち: 相手ダンプの passing_dump[並行区間] から自分の名前を消し、自分の passing_dump[次区間] が [] になったら進行可 -->
+                            <!-- 次区間を確保 (離合がある場合も待たずに離合区間まで進む) -->
                             <IfThenElse>
-                                <Action ID="ConditionalExpression" conditional_expression="is_wait == true"/>
+                                <Action ID="ConditionalExpression" conditional_expression="decided_next_section == &quot;not_decided&quot;"/>
                                 <IfThenElse>
                                     <Action ID="ConditionalExpression" conditional_expression="next_section == 'main_section'"/>
-                                    <!-- 次の離合区間 = main → 並行区間 = sub -->
                                     <Sequence>
-                                        <Action ID="SetLocalBlackboard" output_key="pd_idx" value="&quot;0&quot;"/>
-                                        <Repeat num_cycles="{is_passing_in_main}">
-                                            <Sequence>
-                                                <Action ID="MongoDictArrayReader" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" output_port="other_dump" output_type="{pd_idx}" search_key="\related_point_main\"/>
-                                                <Action ID="MongoArrayWriter" input_value="&quot;$model_name$&quot;" mongo_param_name="passing_dump" mongo_record_name="SAMPLE_BLACKBOARD_\other_dump\" operation="remove" search_key="\related_point_sub\"/>
-                                                <Action ID="Counter" key="pd_idx"/>
-                                            </Sequence>
-                                        </Repeat>
+                                        <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION" mongo_value="\related_point_main\" output_port="main_flg"/>
                                         <IfThenElse>
-                                            <Action ID="ConditionalExpression" conditional_expression="is_passing_in_main == 0"/>
-                                            <Action ID="SetLocalBlackboard" output_key="is_wait" value="false"/>
+                                            <Action ID="ConditionalExpression" conditional_expression="main_flg == false"/>
+                                            <Sequence>
+                                                <Action ID="MongoArrayWriter" input_value="\related_point_main\" mongo_param_name="ON_HOLD_SECTION" mongo_record_name="$machine_record_name$" operation="add"/>
+                                                <Action ID="SetLocalBlackboard" output_key="decided_next_section" value="{related_point_main}"/>
+                                                <Action ID="SetLocalBlackboard" output_key="execute_success" value="true"/>
+                                            </Sequence>
                                             <AlwaysSuccess/>
                                         </IfThenElse>
                                     </Sequence>
-                                    <!-- 次の離合区間 = sub → 並行区間 = main -->
                                     <Sequence>
-                                        <Action ID="SetLocalBlackboard" output_key="pd_idx" value="&quot;0&quot;"/>
-                                        <Repeat num_cycles="{is_passing_in_sub}">
-                                            <Sequence>
-                                                <Action ID="MongoDictArrayReader" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" output_port="other_dump" output_type="{pd_idx}" search_key="\related_point_sub\"/>
-                                                <Action ID="MongoArrayWriter" input_value="&quot;$model_name$&quot;" mongo_param_name="passing_dump" mongo_record_name="SAMPLE_BLACKBOARD_\other_dump\" operation="remove" search_key="\related_point_main\"/>
-                                                <Action ID="Counter" key="pd_idx"/>
-                                            </Sequence>
-                                        </Repeat>
+                                        <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION" mongo_value="\related_point_sub\" output_port="sub_flg"/>
                                         <IfThenElse>
-                                            <Action ID="ConditionalExpression" conditional_expression="is_passing_in_sub == 0"/>
-                                            <Action ID="SetLocalBlackboard" output_key="is_wait" value="false"/>
+                                            <Action ID="ConditionalExpression" conditional_expression="sub_flg == false"/>
+                                            <Sequence>
+                                                <Action ID="MongoArrayWriter" input_value="\related_point_sub\" mongo_param_name="ON_HOLD_SECTION" mongo_record_name="$machine_record_name$" operation="add"/>
+                                                <Action ID="SetLocalBlackboard" output_key="decided_next_section" value="{related_point_sub}"/>
+                                                <Action ID="SetLocalBlackboard" output_key="execute_success" value="true"/>
+                                            </Sequence>
                                             <AlwaysSuccess/>
                                         </IfThenElse>
                                     </Sequence>
                                 </IfThenElse>
-                                <AlwaysSuccess/>
-                            </IfThenElse>
-                            <!-- 待ち不要 (または離合完了): next_section を確保して進行 -->
-                            <IfThenElse>
-                                <Action ID="ConditionalExpression" conditional_expression="is_wait == false"/>
-                                <Sequence>
-                                    <IfThenElse>
-                                        <Action ID="ConditionalExpression" conditional_expression="next_section == 'main_section'"/>
-                                        <Sequence>
-                                            <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION" mongo_value="\related_point_main\" output_port="main_flg"/>
-                                            <IfThenElse>
-                                                <Action ID="ConditionalExpression" conditional_expression="main_flg == false"/>
-                                                <Sequence>
-                                                    <Action ID="MongoArrayWriter" input_value="\related_point_main\" mongo_param_name="ON_HOLD_SECTION" mongo_record_name="$machine_record_name$" operation="add"/>
-                                                    <Action ID="SetLocalBlackboard" output_key="decided_next_section" value="{related_point_main}"/>
-                                                    <Action ID="SetLocalBlackboard" output_key="execute_success" value="true"/>
-                                                </Sequence>
-                                                <AlwaysSuccess/>
-                                            </IfThenElse>
-                                        </Sequence>
-                                        <AlwaysSuccess/>
-                                    </IfThenElse>
-                                    <IfThenElse>
-                                        <Action ID="ConditionalExpression" conditional_expression="next_section == 'sub_section'"/>
-                                        <Sequence>
-                                            <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION" mongo_value="\related_point_sub\" output_port="sub_flg"/>
-                                            <IfThenElse>
-                                                <Action ID="ConditionalExpression" conditional_expression="sub_flg == false"/>
-                                                <Sequence>
-                                                    <Action ID="MongoArrayWriter" input_value="\related_point_sub\" mongo_param_name="ON_HOLD_SECTION" mongo_record_name="$machine_record_name$" operation="add"/>
-                                                    <Action ID="SetLocalBlackboard" output_key="decided_next_section" value="{related_point_sub}"/>
-                                                    <Action ID="SetLocalBlackboard" output_key="execute_success" value="true"/>
-                                                </Sequence>
-                                                <AlwaysSuccess/>
-                                            </IfThenElse>
-                                        </Sequence>
-                                        <AlwaysSuccess/>
-                                    </IfThenElse>
-                                </Sequence>
                                 <AlwaysSuccess/>
                             </IfThenElse>
                         </Sequence>
@@ -212,13 +166,50 @@
                                 <Action ID="LeafNodeCrawlerDump" model_name="$model_name$" primitive_name="primitive_crawlerdump_follow_waypoints" read_direction="{UP_DOWN}" record_name="{decided_next_section}"/>
                                 <Action ID="MongoArrayWriter" input_value="\CURRENT_SECTION\" mongo_param_name="ON_HOLD_SECTION" mongo_record_name="$machine_record_name$" operation="remove"/>
                                 <Action ID="MongoValueWriter" input_type="" input_value="\decided_next_section\" mongo_param_name="CURRENT_SECTION" mongo_record_name="$machine_record_name$"/>
-                                <!-- 離合完了: 入った区間の passing_dump[区間] が [] ならキーごと削除 -->
+                                <!-- 離合区間に到着した場合: 相手の到着を確認するまでここで待つ -->
                                 <IfThenElse>
-                                    <Sequence>
-                                        <Action ID="MongoDictArrayReader" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" output_port="passed_len" output_type="len" search_key="\decided_next_section\"/>
-                                        <Action ID="ConditionalExpression" conditional_expression="passed_len == 0"/>
-                                    </Sequence>
-                                    <Action ID="MongoArrayWriter" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" operation="unset" search_key="\decided_next_section\"/>
+                                    <Action ID="ConditionalExpression" conditional_expression="has_passing == true"/>
+                                    <IfThenElse>
+                                        <Action ID="ConditionalExpression" conditional_expression="next_section == 'main_section'"/>
+                                        <!-- 次区間 = main: 自分の passing_dump[related_point_main] を確認, 並行区間 = related_point_sub -->
+                                        <Sequence>
+                                            <!-- 全レコードの passing_dump[並行区間] から自分の名前を削除 (相手への到着通知) -->
+                                            <Action ID="MongoArrayWriter" input_value="&quot;$model_name$&quot;" mongo_param_name="passing_dump" mongo_record_name="*" operation="remove" search_key="\related_point_sub\"/>
+                                            <!-- 相手ダンプの到着待ち: 自分の passing_dump[related_point_main] が [] になるまで 1 秒ごとに確認 -->
+                                            <Action ID="SetLocalBlackboard" output_key="passing_done" value="false"/>
+                                            <Decorator ID="KeepRunningUntilFlgup" key="passing_done" while_or_dowhile="While">
+                                                <Sequence>
+                                                    <Action ID="MongoDictArrayReader" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" output_port="passing_len" output_type="len" search_key="\related_point_main\"/>
+                                                    <IfThenElse>
+                                                        <Action ID="ConditionalExpression" conditional_expression="passing_len == 0"/>
+                                                        <Action ID="SetLocalBlackboard" output_key="passing_done" value="true"/>
+                                                        <Action ID="WaitTimer" seconds="1"/>
+                                                    </IfThenElse>
+                                                </Sequence>
+                                            </Decorator>
+                                            <!-- 離合完了: passing_dump[related_point_main] をキーごと削除 -->
+                                            <Action ID="MongoArrayWriter" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" operation="unset" search_key="\related_point_main\"/>
+                                        </Sequence>
+                                        <!-- 次区間 = sub: 自分の passing_dump[related_point_sub] を確認, 並行区間 = related_point_main -->
+                                        <Sequence>
+                                            <!-- 全レコードの passing_dump[並行区間] から自分の名前を削除 (相手への到着通知) -->
+                                            <Action ID="MongoArrayWriter" input_value="&quot;$model_name$&quot;" mongo_param_name="passing_dump" mongo_record_name="*" operation="remove" search_key="\related_point_main\"/>
+                                            <!-- 相手ダンプの到着待ち: 自分の passing_dump[related_point_sub] が [] になるまで 1 秒ごとに確認 -->
+                                            <Action ID="SetLocalBlackboard" output_key="passing_done" value="false"/>
+                                            <Decorator ID="KeepRunningUntilFlgup" key="passing_done" while_or_dowhile="While">
+                                                <Sequence>
+                                                    <Action ID="MongoDictArrayReader" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" output_port="passing_len" output_type="len" search_key="\related_point_sub\"/>
+                                                    <IfThenElse>
+                                                        <Action ID="ConditionalExpression" conditional_expression="passing_len == 0"/>
+                                                        <Action ID="SetLocalBlackboard" output_key="passing_done" value="true"/>
+                                                        <Action ID="WaitTimer" seconds="1"/>
+                                                    </IfThenElse>
+                                                </Sequence>
+                                            </Decorator>
+                                            <!-- 離合完了: passing_dump[related_point_sub] をキーごと削除 -->
+                                            <Action ID="MongoArrayWriter" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" operation="unset" search_key="\related_point_sub\"/>
+                                        </Sequence>
+                                    </IfThenElse>
                                     <AlwaysSuccess/>
                                 </IfThenElse>
                                 <Action ID="SetLocalBlackboard" output_key="decided_next_section" value="not_decided"/>

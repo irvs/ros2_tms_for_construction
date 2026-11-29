@@ -36,6 +36,7 @@ public:
     static PortsList providedPorts()
     {
         return{
+            // "*" を指定すると、<param> に input_value を含む全レコードが対象 (operation="remove" のみ)
             InputPort<std::string>("mongo_record_name"),
             InputPort<std::string>("mongo_param_name"),
             InputPort<std::string>("input_value"),
@@ -90,8 +91,17 @@ public:
         auto db = (*client)["rostmsdb"];
         auto collection = db["parameter"];
 
+        // "*" : 全レコード対象 (remove のみ許可)
+        const bool all_records = (record_name == "*");
+        if(all_records && op.value()!="remove")
+        {
+            std::cout<<"[MongoArrayWriter] mongo_record_name=\"*\" is only allowed with operation=\"remove\""<<std::endl;
+            return NodeStatus::FAILURE;
+        }
+
         bsoncxx::builder::stream::document filter;
-        filter << "record_name" << record_name;
+        if(!all_records)
+            filter << "record_name" << record_name;
 
         //---------------------------------------------
         // value
@@ -236,6 +246,15 @@ public:
 
         try
         {
+            if(all_records)
+            {
+                // <param> に値を含むレコードすべてから $pull
+                // 該当レコードが無くても SUCCESS
+                filter << param_name << bson_value;
+                collection.update_many(filter.view(), update.view());
+                return NodeStatus::SUCCESS;
+            }
+
             auto result =
                 collection.update_one(filter.view(),
                                       update.view());
