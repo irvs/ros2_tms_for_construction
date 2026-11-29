@@ -39,7 +39,7 @@ public:
             InputPort<std::string>("mongo_record_name"),
             InputPort<std::string>("mongo_param_name"),
             InputPort<std::string>("input_value"),
-            InputPort<std::string>("operation"),    // add(Duplicates are not included) / push (Duplicates included)/ remove (delete designated one) / reset (delete all in array)
+            InputPort<std::string>("operation"),    // add(Duplicates are not included) / push (Duplicates included)/ remove (delete designated one) / reset (delete all in array) / unset (delete the key itself; input_value not required)
             // (optional) 指定すると <mongo_param_name>.<search_key> の配列を操作する
             //   例: mongo_param_name="passing_dump", search_key="Section4"
             //       -> passing_dump.Section4 の配列が対象
@@ -54,7 +54,11 @@ public:
         auto value  = getInput<std::string>("input_value");
         auto op     = getInput<std::string>("operation");
 
-        if(!record || !param || !value || !op)
+        if(!record || !param || !op)
+            return NodeStatus::FAILURE;
+
+        // reset / unset 以外は input_value 必須
+        if(!value && op.value()!="reset" && op.value()!="unset")
             return NodeStatus::FAILURE;
 
         //---------------------------------------------
@@ -95,7 +99,7 @@ public:
 
         bsoncxx::types::bson_value::value bson_value("");
 
-        std::string v = value.value();
+        std::string v = value ? value.value() : "";
 
         // Blackboard
         if(!v.empty() && v.front()=='\\' && v.back()=='\\')
@@ -205,6 +209,16 @@ public:
                    << open_document
                    << param_name
                    << bsoncxx::types::b_array{empty_array.extract()}
+                   << close_document;
+        }
+        else if(op.value()=="unset")
+        {
+            // キー自体を削除 (例: passing_dump.Section4 を消す)
+            // 存在しないキーを指定してもエラーにはならない
+            update << "$unset"
+                   << open_document
+                   << param_name
+                   << ""
                    << close_document;
         }
         else
