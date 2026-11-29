@@ -16,6 +16,7 @@
 #include <mongocxx/uri.hpp>
 
 #include "behaviortree_cpp_v3/action_node.h"
+#include "tms_ts_primitive/common/blackboard_template.hpp"
 
 using namespace BT;
 using bsoncxx::builder::stream::open_document;
@@ -38,7 +39,11 @@ public:
             InputPort<std::string>("mongo_record_name"),
             InputPort<std::string>("mongo_param_name"),
             InputPort<std::string>("input_value"),
-            InputPort<std::string>("operation")     // add(Duplicates are not included) / push (Duplicates included)/ remove (delete designated one) / reset (delete all in array)
+            InputPort<std::string>("operation"),    // add(Duplicates are not included) / push (Duplicates included)/ remove (delete designated one) / reset (delete all in array)
+            // (optional) 指定すると <mongo_param_name>.<search_key> の配列を操作する
+            //   例: mongo_param_name="passing_dump", search_key="Section4"
+            //       -> passing_dump.Section4 の配列が対象
+            InputPort<std::string>("search_key")
         };
     }
 
@@ -53,6 +58,27 @@ public:
             return NodeStatus::FAILURE;
 
         //---------------------------------------------
+        // record_name / search_key の \key\ を Blackboard 値で置換
+        //---------------------------------------------
+        std::string record_name;
+        std::string param_name = param.value();
+        try
+        {
+            record_name = expandBlackboardTemplate(record.value(), config().blackboard);
+
+            auto search_key = getInput<std::string>("search_key");
+            if(search_key && !search_key.value().empty())
+            {
+                param_name += "." + expandBlackboardTemplate(search_key.value(), config().blackboard);
+            }
+        }
+        catch(const std::exception& e)
+        {
+            std::cout<<"[MongoArrayWriter] "<<e.what()<<std::endl;
+            return NodeStatus::FAILURE;
+        }
+
+        //---------------------------------------------
         // Mongo
         //---------------------------------------------
         auto client = pool_.acquire();
@@ -61,7 +87,7 @@ public:
         auto collection = db["parameter"];
 
         bsoncxx::builder::stream::document filter;
-        filter << "record_name" << record.value();
+        filter << "record_name" << record_name;
 
         //---------------------------------------------
         // value
@@ -150,7 +176,7 @@ public:
         {
             update << "$addToSet"
                    << open_document
-                   << param.value()
+                   << param_name
                    << bson_value
                    << close_document;
         }
@@ -158,7 +184,7 @@ public:
         {
             update << "$push"
                    << open_document
-                   << param.value()
+                   << param_name
                    << bson_value
                    << close_document;
         }
@@ -166,7 +192,7 @@ public:
         {
             update << "$pull"
                    << open_document
-                   << param.value()
+                   << param_name
                    << bson_value
                    << close_document;
         }
@@ -177,7 +203,7 @@ public:
 
             update << "$set"
                    << open_document
-                   << param.value()
+                   << param_name
                    << bsoncxx::types::b_array{empty_array.extract()}
                    << close_document;
         }
