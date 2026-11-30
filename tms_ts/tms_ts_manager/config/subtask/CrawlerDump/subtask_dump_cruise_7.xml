@@ -218,25 +218,33 @@
                                                         <Action ID="ConditionalExpression" conditional_expression="related_point_sub != &quot;&quot;"/>
                                                         <Sequence>
                                                             <Sequence>
-                                                                <Action ID="SetLocalBlackboard" output_key="next_main_flg" value="false"/>
-                                                                <Action ID="SetLocalBlackboard" output_key="next_sub_flg" value="false"/>
-                                                                <Action ID="SetLocalBlackboard" output_key="next_next_main_flg" value="false"/>
+                                                                <Action ID="SetLocalBlackboard" output_key="next_main_pref" value="false"/>
+                                                                <Action ID="SetLocalBlackboard" output_key="next_next_main_pref" value="false"/>
                                                                 <Action ID="SetLocalBlackboard" output_key="next_next_sub_flg" value="false"/>
-                                                                <Action ID="SetLocalBlackboard" output_key="next_next_main_up" value="false"/>
+                                                                <!-- 次の幹線にダンプがいるか -->
                                                                 <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION" mongo_value="\related_point_main\" output_port="main_flg"/>
+                                                                <!-- 次の離合に同一方向のダンプがいるか -->
                                                                 <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION,UP_DOWN" mongo_value="=\related_point_sub\,\UP_DOWN\" output_port="sub_up"/>
-                                                                <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION" mongo_value="\next_point_main\" output_port="next_main_flg"/>
+                                                                <!-- 次の次の幹線に優先方向のダンプがいるか -->
                                                                 <IfThenElse>
-                                                                    <Action ID="ConditionalExpression" conditional_expression="next_next_point_main != &quot;&quot; and next_next_point_sub != &quot;&quot;"/>
-                                                                    <Sequence>
-                                                                        <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION,UP_DOWN" mongo_value="=\next_next_point_main\,\UP_DOWN\" output_port="next_next_main_up"/>
-                                                                        <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION" mongo_value="\next_next_point_sub\" output_port="next_next_sub_flg"/>
-                                                                        <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION" mongo_value="\next_next_point_main\" output_port="next_next_main_flg"/>
-                                                                    </Sequence>
+                                                                    <Action ID="ConditionalExpression" conditional_expression="next_point_main != &quot;&quot;"/>
+                                                                    <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION,UP_DOWN" mongo_value="=\next_point_main\,\preferred_direction\" output_port="next_main_pref"/>
+                                                                    <AlwaysSuccess/>
+                                                                </IfThenElse>
+                                                                <!-- 次の次の次の幹線に優先方向のダンプがいるか -->
+                                                                <IfThenElse>
+                                                                    <Action ID="ConditionalExpression" conditional_expression="next_next_point_main != &quot;&quot;"/>
+                                                                    <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION,UP_DOWN" mongo_value="=\next_next_point_main\,\preferred_direction\" output_port="next_next_main_pref"/>
+                                                                    <AlwaysSuccess/>
+                                                                </IfThenElse>
+                                                                <!-- 次の次の次の離合にダンプがいるか -->
+                                                                <IfThenElse>
+                                                                    <Action ID="ConditionalExpression" conditional_expression="next_next_point_sub != &quot;&quot;"/>
+                                                                    <Action ID="MongoValueSearcher" mongo_param_name="ON_HOLD_SECTION" mongo_value="\next_next_point_sub\" output_port="next_next_sub_flg"/>
                                                                     <AlwaysSuccess/>
                                                                 </IfThenElse>
                                                                 <IfThenElse>
-                                                                    <Action ID="ConditionalExpression" conditional_expression="main_flg == false and sub_up == false and next_main_flg == false and next_next_sub_flg == false and (next_next_main_flg == false or next_next_main_up == true)"/>
+                                                                    <Action ID="ConditionalExpression" conditional_expression="main_flg == false and sub_up == false and next_main_pref == false and next_next_main_pref == false and next_next_sub_flg == false"/>
                                                                     <Sequence>
                                                                         <Action ID="MongoArrayWriter" input_value="\related_point_main\" mongo_param_name="ON_HOLD_SECTION" mongo_record_name="$machine_record_name$" operation="add"/>
                                                                         <Action ID="SetLocalBlackboard" output_key="decided_next_section" value="{related_point_main}"/>
