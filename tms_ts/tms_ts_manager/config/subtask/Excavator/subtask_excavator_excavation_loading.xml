@@ -8,7 +8,10 @@
   サブタスクのパラメータ
     $model_name$          : zx200
     $machine_record_name$ : 実行管理用のレコード（SAMPLE_BLACKBOARD_zx200）
-    $excavate1$ - $excavate4$ : 掘削動作の姿勢のレコード（subtask_excavator_excavate_combined に渡す）
+    $excavate1$ - $excavate4$ : 掘削動作の姿勢のレコード（subtask_excavator_excavate_combined に渡す）。
+                                $excavate4$ は掘削だけを行うとき（ダンプの到着を待つ間の先掘り）の最後の姿勢で、バックホウの正面に向ける
+    $excavate_release$    : 掘削から放土までを続けて行うとき（subtask_excavator_excavate_release_combined）の掘削の最後の姿勢のレコード。
+                            $excavate4$ の代わりに渡す。掘った位置から正面を経由せずにダンプ側へ向かうよう、ダンプ側に旋回した姿勢にする
     $release1$ - $release3$   : 放土動作の姿勢のレコード（subtask_excavator_release_combined に渡す）
 
   掘削・放土は、軌道を連結する combined 版のサブタスクを ExecuteSubtask で呼ぶ（tms_ts_manager はサブタスクの入れ子を展開できる）。
@@ -98,7 +101,7 @@
                                         <Action ID="SetLocalBlackboard" output_key="first_load" value="false"/>
                                     </Sequence>
                                     <!-- 2 杯目以降：到着判定を挟まず、掘削から放土までを 1 本の軌道で行う -->
-                                    <Action ID="ExecuteSubtask" machine_record_name="$machine_record_name$" model_name="$model_name$" subtask_name="subtask_excavator_excavate_release_combined" subtask_parameters="excavate1:$excavate1$,excavate2:$excavate2$,excavate3:$excavate3$,excavate4:$excavate4$,release1:$release1$,release2:$release2$,release3:$release3$" terminate_condition=""/>
+                                    <Action ID="ExecuteSubtask" machine_record_name="$machine_record_name$" model_name="$model_name$" subtask_name="subtask_excavator_excavate_release_combined" subtask_parameters="excavate1:$excavate1$,excavate2:$excavate2$,excavate3:$excavate3$,excavate4:$excavate_release$,release1:$release1$,release2:$release2$,release3:$release3$" terminate_condition=""/>
                                 </IfThenElse>
                                 <!-- ブロックの掘削が終わっている：積む土は無いが、ダンプが着くのを待って [6] で出発させる -->
                                 <Sequence>
