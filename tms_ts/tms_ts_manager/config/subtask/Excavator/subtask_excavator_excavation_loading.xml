@@ -19,6 +19,7 @@
   到着判定（SENSING_ARRIVAL_FLG）は風などで不安定なので、到着を待つのは今のダンプへの 1 杯目だけにする（ローカルの first_load で区別する）。
   2 杯目以降は subtask_excavator_excavate_release_combined で掘削から放土までを 1 本の軌道で行う。
   ダンプは LOADING_COMPLETE_FLG を見るまで出発しないので、2 杯目以降はダンプが積込位置にいることが保証されている。
+  ブロックは DB の current_block_index から始める（初期化しない）。途中のブロックから再開するときは、tms_sp を起動する前に人が書き換える。
 -->
 <root main_tree_to_execute="BehaviorTree">
     <!-- ////////// -->
@@ -33,22 +34,10 @@
             <!-- 前回の実行が途中で止まった場合に残った到着の合図を消す（LOADING_DUMP は、単体で実行したダンプが先に書く場合があるので消さない） -->
             <Action ID="MongoValueWriter" input_type="bool" input_value="false" mongo_param_name="ARRIVAL_FLG" mongo_record_name="$machine_record_name$"/>
             <Action ID="MongoValueWriter" input_type="string" input_value="excavate" mongo_param_name="EXCAVATION_MODE" mongo_record_name="$machine_record_name$"/>
-            <Action ID="MongoValueWriter" input_type="int" input_value="-1" mongo_param_name="current_block_index" mongo_record_name="$machine_record_name$"/>
+            <!-- current_block_index は初期化しない。DB の値のブロックから始める（途中から再開するときは人が DB を書き換える）。
+                 行き先（excavate_position / loading_position / LAST_BLOCK_FLG）は、tms_sp_block_manager が起動時にこの番号に合わせて書き直している -->
             <!-- 次の積込は、ダンプへの 1 杯目として到着を待つ -->
             <Action ID="SetLocalBlackboard" output_key="first_load" value="true"/>
-            <!-- RequestNextBlock：ブロック管理が 0 に進め、行き先を書く -->
-            <Action ID="MongoValueWriter" input_type="bool" input_value="true" mongo_param_name="NEXT_BLOCK_FLG" mongo_record_name="$machine_record_name$"/>
-            <Action ID="SetLocalBlackboard" output_key="wait_done" value="false"/>
-            <Decorator ID="KeepRunningUntilFlgup" key="wait_done" while_or_dowhile="while">
-                <Sequence>
-                    <Action ID="MongoValueReader" mongo_param_name="NEXT_BLOCK_FLG" mongo_record_name="$machine_record_name$" output_port="NEXT_BLOCK_FLG"/>
-                    <IfThenElse>
-                        <Action ID="ConditionalExpression" conditional_expression="NEXT_BLOCK_FLG == false"/>
-                        <Action ID="SetLocalBlackboard" output_key="wait_done" value="true"/>
-                        <Action ID="WaitTimer" seconds="0.1"/>
-                    </IfThenElse>
-                </Sequence>
-            </Decorator>
             <Action ID="MongoValueReader" mongo_param_name="TASK_END_FLG" mongo_record_name="$machine_record_name$" output_port="TASK_END_FLG"/>
 
             <!-- ===== ブロックのループ（1 回の繰り返し = 1 ブロック） ===== -->
@@ -67,7 +56,7 @@
                                     <Action ID="MongoValueReader" mongo_param_name="current_block_index" mongo_record_name="$machine_record_name$" output_port="current_block_index"/>
                                     <Action ID="MongoValueReader" mongo_param_name="EXCAVATION_MODE" mongo_record_name="$machine_record_name$" output_port="EXCAVATION_MODE"/>
                                     <IfThenElse>
-                                        <Action ID="ConditionalExpression" conditional_expression="SENSING_PLANNER_INDEX == current_block_index and SENSING_PLANNER_MODE == EXCAVATION_MODE"/>
+                                        <Action ID="ConditionalExpression" conditional_expression="SENSING_PLANNER_INDEX &gt;= 0 and SENSING_PLANNER_INDEX == current_block_index and SENSING_PLANNER_MODE == EXCAVATION_MODE"/>
                                         <Action ID="SetLocalBlackboard" output_key="wait_done" value="true"/>
                                         <Action ID="WaitTimer" seconds="0.1"/>
                                     </IfThenElse>
