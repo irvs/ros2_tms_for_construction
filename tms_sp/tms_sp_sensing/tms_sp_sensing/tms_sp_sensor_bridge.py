@@ -20,6 +20,8 @@ topic_to_db : トピックの data を、レコードのフィールドへその
     - 値が変わったときだけ書く(最初に受け取ったときは必ず1回書く).
     - timeout_sec を与えた場合、その時間トピックが届かなければ timeout_value を書き、警告を出す.
       (起動してから一度も届かない場合も同じ.) 定期的に出されるトピックにだけ設定する.
+    - reset_on_start: true を与えた場合、起動したときに timeout_value を書いておく(timeout_sec と一緒に使う).
+      前回の実行の値がデータベースに残っていても、トピックが届くまではその値を使わせないため.
 db_to_topic : レコードのフィールドの値を、トピックの data としてそのまま出す.
     - 値が変わったらすぐ出し、変わらなくても republish_sec ごとに出し直す.
     - QoS は reliable + transient_local(後から起動したノードも最新の値を受け取れる).
@@ -74,6 +76,11 @@ class TopicToDb:
         self.has_written = False
         self.last_received = node.now()
         self.timed_out = False
+        if conf.get('reset_on_start', False):
+            if self.timeout_sec is None:
+                node.get_logger().warn(f'{self.topic}: reset_on_start is ignored because timeout_sec is not set.')
+            else:
+                self.write(self.timeout_value)
         msg_type = get_message(conf['type'])
         node.create_subscription(msg_type, self.topic, self.callback, 10)
 

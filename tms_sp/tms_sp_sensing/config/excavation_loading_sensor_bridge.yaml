@@ -4,6 +4,7 @@
 # topic_to_db : トピックの data を、record_name の field へそのまま書き込む
 #   timeout_sec / timeout_value : その時間トピックが届かなければ timeout_value を書く（建機を待たせる側の値）。
 #                                 定期的に出されるトピックにだけ設定する。
+#   reset_on_start              : true なら、起動したときに timeout_value を書いておく（前回の実行の値を使わせない）。
 # db_to_topic : record_name の field の値を、トピックの data としてそのまま出す（reliable + transient_local）
 #
 # 掘削目標（/zx200/end_effector → target_excavate_pose_1 / target_gather_pose_1 / _2）は、既存の tms_sp_zx200_end_effector が書く。
@@ -40,10 +41,17 @@ topic_to_db:
     field: SENSING_GATHER_DONE_FLG
     timeout_sec: 3.0
     timeout_value: false
+  # LiDAR 側が反映し終えたブロック番号。BT は current_block_index と一致するまで待つ。
+  # BT は current_block_index を初期化せず DB の値から始めるので、前回の実行の値が残っていると
+  # LiDAR 側が動いていなくても一致してしまう。起動時と途切れたときに -1（未反映）を書いて防ぐ。
+  # LiDAR 側は、変わったときだけでなく一定の周期でも出し直すこと。
   - topic: /excavation_loading/sensing_planner_index
     type: std_msgs/msg/Int32
     record_name: SAMPLE_BLACKBOARD_zx200
     field: SENSING_PLANNER_INDEX
+    timeout_sec: 3.0
+    timeout_value: -1
+    reset_on_start: true
   - topic: /excavation_loading/sensing_planner_mode
     type: std_msgs/msg/String
     record_name: SAMPLE_BLACKBOARD_zx200
