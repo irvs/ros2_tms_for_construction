@@ -16,6 +16,7 @@
 #include <mongocxx/uri.hpp>
 
 #include "behaviortree_cpp_v3/action_node.h"
+#include "tms_ts_primitive/common/blackboard_template.hpp"
 
 using namespace BT;
 using bsoncxx::builder::stream::open_document;
@@ -35,10 +36,15 @@ public:
     static PortsList providedPorts()
     {
         return{
+            // "*" を指定すると、<param> に input_value を含む全レコードが対象 (operation="remove" のみ)
             InputPort<std::string>("mongo_record_name"),
             InputPort<std::string>("mongo_param_name"),
             InputPort<std::string>("input_value"),
-            InputPort<std::string>("operation")     // add(Duplicates are not included) / push (Duplicates included)/ remove (delete designated one) / reset (delete all in array)
+            InputPort<std::string>("operation"),    // add(Duplicates are not included) / push (Duplicates included)/ remove (delete designated one) / reset (delete all in array) / unset (delete the key itself; input_value not required)
+            // (optional) 指定すると <mongo_param_name>.<search_key> の配列を操作する
+            //   例: mongo_param_name="passing_dump", search_key="Section4"
+            //       -> passing_dump.Section4 の配列が対象
+            InputPort<std::string>("search_key")
         };
     }
 
@@ -49,8 +55,33 @@ public:
         auto value  = getInput<std::string>("input_value");
         auto op     = getInput<std::string>("operation");
 
-        if(!record || !param || !value || !op)
+        if(!record || !param || !op)
             return NodeStatus::FAILURE;
+
+        // reset / unset 以外は input_value 必須
+        if(!value && op.value()!="reset" && op.value()!="unset")
+            return NodeStatus::FAILURE;
+
+        //---------------------------------------------
+        // record_name / search_key の \key\ を Blackboard 値で置換
+        //---------------------------------------------
+        std::string record_name;
+        std::string param_name = param.value();
+        try
+        {
+            record_name = expandBlackboardTemplate(record.value(), config().blackboard);
+
+            auto search_key = getInput<std::string>("search_key");
+            if(search_key && !search_key.value().empty())
+            {
+                param_name += "." + expandBlackboardTemplate(search_key.value(), config().blackboard);
+            }
+        }
+        catch(const std::exception& e)
+        {
+            std::cout<<"[MongoArrayWriter] "<<e.what()<<std::endl;
+            return NodeStatus::FAILURE;
+        }
 
         //---------------------------------------------
         // Mongo
@@ -60,8 +91,17 @@ public:
         auto db = (*client)["rostmsdb"];
         auto collection = db["parameter"];
 
+        // "*" : 全レコード対象 (remove のみ許可)
+        const bool all_records = (record_name == "*");
+        if(all_records && op.value()!="remove")
+        {
+            std::cout<<"[MongoArrayWriter] mongo_record_name=\"*\" is only allowed with operation=\"remove\""<<std::endl;
+            return NodeStatus::FAILURE;
+        }
+
         bsoncxx::builder::stream::document filter;
-        filter << "record_name" << record.value();
+        if(!all_records)
+            filter << "record_name" << record_name;
 
         //---------------------------------------------
         // value
@@ -69,7 +109,7 @@ public:
 
         bsoncxx::types::bson_value::value bson_value("");
 
-        std::string v = value.value();
+        std::string v = value ? value.value() : "";
 
         // Blackboard
         if(!v.empty() && v.front()=='\\' && v.back()=='\\')
@@ -150,7 +190,7 @@ public:
         {
             update << "$addToSet"
                    << open_document
-                   << param.value()
+                   << param_name
                    << bson_value
                    << close_document;
         }
@@ -158,7 +198,7 @@ public:
         {
             update << "$push"
                    << open_document
-                   << param.value()
+                   << param_name
                    << bson_value
                    << close_document;
         }
@@ -166,7 +206,7 @@ public:
         {
             update << "$pull"
                    << open_document
-                   << param.value()
+                   << param_name
                    << bson_value
                    << close_document;
         }
@@ -177,8 +217,18 @@ public:
 
             update << "$set"
                    << open_document
-                   << param.value()
+                   << param_name
                    << bsoncxx::types::b_array{empty_array.extract()}
+                   << close_document;
+        }
+        else if(op.value()=="unset")
+        {
+            // キー自体を削除 (例: passing_dump.Section4 を消す)
+            // 存在しないキーを指定してもエラーにはならない
+            update << "$unset"
+                   << open_document
+                   << param_name
+                   << ""
                    << close_document;
         }
         else
@@ -196,6 +246,15 @@ public:
 
         try
         {
+            if(all_records)
+            {
+                // <param> に値を含むレコードすべてから $pull
+                // 該当レコードが無くても SUCCESS
+                filter << param_name << bson_value;
+                collection.update_many(filter.view(), update.view());
+                return NodeStatus::SUCCESS;
+            }
+
             auto result =
                 collection.update_one(filter.view(),
                                       update.view());
