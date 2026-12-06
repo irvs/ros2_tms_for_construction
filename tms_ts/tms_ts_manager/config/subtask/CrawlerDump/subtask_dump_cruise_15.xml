@@ -162,11 +162,10 @@
                             <Action ID="ConditionalExpression" conditional_expression="decided_next_section != &quot;not_decided&quot;"/>
                             <Sequence>
                                 <Action ID="SetCurrentTimeToLocalBlackboard" output_key="current_time"/>
+                                <Action ID="MongoValueWriter" input_type="" input_value="\decided_next_section\" mongo_param_name="CURRENT_SECTION" mongo_record_name="$machine_record_name$"/>
                                 <Action ID="MongoValueWriter" input_type="" input_value="\current_time\" mongo_param_name="ENTER_TIME" mongo_record_name="$machine_record_name$"/>
                                 <Action ID="LeafNodeCrawlerDump" model_name="$model_name$" primitive_name="primitive_crawlerdump_follow_waypoints" read_direction="{UP_DOWN}" record_name="{decided_next_section}"/>
                                 <Action ID="MongoArrayWriter" input_value="\CURRENT_SECTION\" mongo_param_name="ON_HOLD_SECTION" mongo_record_name="$machine_record_name$" operation="remove" search_key=""/>
-                                <Action ID="MongoValueWriter" input_type="" input_value="\decided_next_section\" mongo_param_name="CURRENT_SECTION" mongo_record_name="$machine_record_name$"/>
-                                <!-- 到着後 (1): 通らなかった側のキーから自分の名前を常に削除 (has_passing に依存しない) -->
                                 <IfThenElse>
                                     <Action ID="ConditionalExpression" conditional_expression="decided_next_section == related_point_main"/>
                                     <Action ID="SetLocalBlackboard" output_key="not_passed_section" value="{related_point_sub}"/>
@@ -177,7 +176,6 @@
                                     <Action ID="MongoArrayWriter" input_value="&quot;$model_name$&quot;" mongo_param_name="passing_dump" mongo_record_name="*" operation="remove" search_key="\not_passed_section\"/>
                                     <AlwaysSuccess/>
                                 </IfThenElse>
-                                <!-- 到着後 (2): 自分の passing_dump.<到着区間> を読み直し、あれば相手が消すまで待って unset -->
                                 <IfThenElse>
                                     <Action ID="MongoDictArrayReader" mongo_param_name="passing_dump" mongo_record_name="$machine_record_name$" output_port="passing_len" output_type="len" search_key="\decided_next_section\"/>
                                     <Sequence>
