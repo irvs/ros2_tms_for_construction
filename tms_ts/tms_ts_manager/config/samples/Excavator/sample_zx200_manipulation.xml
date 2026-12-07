@@ -2,7 +2,14 @@
 <root main_tree_to_execute="BehaviorTree">
     <!-- ////////// -->
     <BehaviorTree ID="BehaviorTree">
-        <Action  model_name="zx200" ID="LeafNodeExcavator" record_name="SIM_LOAD_POINT" primitive_name="primitive_excavator_follow_waypoints"/>
+        <Repeat num_cycles="-1">
+            <Sequence>
+                <Action  model_name="zx200" ID="LeafNodeExcavator" record_name="target_excavate_pose" primitive_name="primitive_excavator_change_pose_plan"/>
+                <Action  model_name="zx200" ID="LeafNodeExcavator" record_name="target_excavate_pose" primitive_name="primitive_excavator_change_pose_execute_from_plan"/>
+                <Action  model_name="zx200" ID="LeafNodeExcavator" record_name="target_release_pose" primitive_name="primitive_excavator_change_pose_plan"/>
+                <Action  model_name="zx200" ID="LeafNodeExcavator" record_name="target_release_pose" primitive_name="primitive_excavator_change_pose_execute_from_plan"/>
+            </Sequence>
+        </Repeat>
     </BehaviorTree>
     <!-- ////////// -->
     <TreeNodesModel>

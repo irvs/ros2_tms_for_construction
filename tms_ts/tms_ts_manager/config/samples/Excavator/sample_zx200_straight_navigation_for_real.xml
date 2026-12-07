@@ -2,9 +2,12 @@
 <root main_tree_to_execute="BehaviorTree">
     <!-- ////////// -->
     <BehaviorTree ID="BehaviorTree">
-        <Sequence>
-            <Action ID="LeafNodeExcavator" model_name="zx200" previous_target_record_name="" primitive_name="primitive_excavator_follow_straight" target_record_name="straight"/>
-        </Sequence>
+        <Decorator ID="KeepRunningUntilFlgup" key="end" while_or_dowhile="while">
+            <Sequence>
+                <Action ID="WaitForClick" button_info="navigation_start" window_title="navigation_start"/>
+                <Action ID="LeafNodeExcavator" model_name="zx200" previous_target_record_name="" primitive_name="primitive_excavator_follow_straight" target_record_name="straight_goal"/>
+            </Sequence>
+        </Decorator>
     </BehaviorTree>
     <!-- ////////// -->
     <TreeNodesModel>
@@ -26,6 +29,7 @@
             <input_port name="while_or_dowhile"/>
         </Decorator>
         <Action ID="LeafNodeBulldozer">
+            <inout_port name="blade_hold"/>
             <input_port default="d37pxi_24" name="model_name"/>
             <inout_port name="primitive_name"/>
             <inout_port name="record_name"/>
@@ -52,6 +56,10 @@
             <inout_port name="primitive_name"/>
             <inout_port name="record_name"/>
         </Action>
+        <Action ID="LocalBlackboardCaluculator">
+            <input_port name="calculation_formula"/>
+            <inout_port name="output_key"/>
+        </Action>
         <Action ID="MongoArrayWriter">
             <input_port name="input_value"/>
             <input_port name="mongo_param_name"/>
@@ -69,6 +77,7 @@
             <input_port name="output_port"/>
         </Action>
         <Action ID="MongoValueWriter">
+            <input_port name="input_type"/>
             <input_port name="input_value"/>
             <input_port name="mongo_param_name"/>
             <input_port name="mongo_record_name"/>

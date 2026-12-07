@@ -2,15 +2,7 @@
 <root main_tree_to_execute="BehaviorTree">
     <!-- ////////// -->
     <BehaviorTree ID="BehaviorTree">
-        <Sequence>
-            <Action  model_name="mst110cr_2" ID="LeafNodeCrawlerDump" record_name="SAMPLE_GOAL" primitive_name="primitive_crawlerdump_navigate_anywhere"/>
-            <Action  model_name="mst110cr_2" ID="LeafNodeCrawlerDump" record_name="SAMPLE_PATH1" primitive_name="primitive_crawlerdump_follow_waypoints"/>
-            <Action  model_name="mst110cr_2" ID="LeafNodeCrawlerDump" record_name="SAMPLE_PATH2" primitive_name="primitive_crawlerdump_follow_waypoints"/>
-            <Action  model_name="mst110cr_2" ID="LeafNodeCrawlerDump" record_name="SWING_ANGLE1" primitive_name="primitive_crawlerdump_swing"/>
-            <Action  model_name="mst110cr_2" ID="LeafNodeCrawlerDump" record_name="SWING_ANGLE2" primitive_name="primitive_crawlerdump_swing"/>
-            <Action  model_name="mst110cr_2" ID="LeafNodeCrawlerDump" record_name="RELEASE_ANGLE1" primitive_name="primitive_crawlerdump_release_soil"/>
-            <Action  model_name="mst110cr_2" ID="LeafNodeCrawlerDump" record_name="RELEASE_ANGLE2" primitive_name="primitive_crawlerdump_release_soil"/>
-        </Sequence>
+        <Action  model_name="zx200" ID="LeafNodeExcavator" record_name="sample_waypoints" primitive_name="primitive_excavator_navigate_through_poses"/>
     </BehaviorTree>
     <!-- ////////// -->
     <TreeNodesModel>
@@ -22,11 +14,19 @@
         <Action ID="ConditionalExpression">
             <input_port name="conditional_expression"/>
         </Action>
+        <Action ID="Counter">
+            <input_port name="key"/>
+        </Action>
         <Decorator ID="KeepRunningUntilFlgup">
             <input_port name="key"/>
         </Decorator>
-        <Action ID="LeafNodeCrawlerDump">
-            <input_port name="model_name"/>
+        <Action ID="LeafNodeBulldozer">
+            <input_port default="d37pxi" name=" model_name"/>
+            <inout_port name="record_name"/>
+            <inout_port name="primitive_name"/>
+        </Action>
+        <Action ID="LeafNodeCrawlerdump">
+            <input_port name=" model_name"/>
             <inout_port name="record_name"/>
             <inout_port name="primitive_name"/>
         </Action>
@@ -43,6 +43,14 @@
         <Action ID="SetLocalBlackboard">
             <inout_port name="output_key"/>
             <input_port name="value"/>
+        </Action>
+        <Action ID="SetLocalBlackboardWithCounter">
+            <inout_port name="counter_key"/>
+            <input_port name="key"/>
+        </Action>
+        <Action ID="WaitForClick">
+            <input_port name="button_info"/>
+            <input_port name="window_title"/>
         </Action>
     </TreeNodesModel>
     <!-- ////////// -->

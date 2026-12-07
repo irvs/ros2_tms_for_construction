@@ -2,7 +2,7 @@
 <root main_tree_to_execute="BehaviorTree">
     <!-- ////////// -->
     <BehaviorTree ID="BehaviorTree">
-        <Action  model_name="mst110cr" ID="LeafNodeExcavator" record_name="RELEASE_ANGLE_UP" primitive_name="primitive_crawlerdump_release_soil"/>
+        <Action  model_name="mst110cr" ID="LeafNodeCrawlerDump" record_name="sample_waypoints" primitive_name="primitive_crawlerdump_compute_path_to_pose"/>
     </BehaviorTree>
     <!-- ////////// -->
     <TreeNodesModel>
@@ -25,7 +25,7 @@
             <inout_port name="record_name"/>
             <inout_port name="primitive_name"/>
         </Action>
-        <Action ID="LeafNodeCrawlerdump">
+        <Action ID="LeafNodeCrawlerDump">
             <input_port name=" model_name"/>
             <inout_port name="record_name"/>
             <inout_port name="primitive_name"/>
