@@ -3,18 +3,14 @@
     <!-- ////////// -->
     <BehaviorTree ID="BehaviorTree">
         <Sequence>
-            <Action ID="WaitForClick" button_info="1つめの待機位置" window_title="Stop1"/>
-            <Action ID="WaitForClick" button_info="2つめの待機位置" window_title="Stop2"/>
-            <Action ID="WaitForClick" button_info="3つめの待機位置" window_title="Stop3"/>
+            <Action ID="SetLocalBlackboard" output_key="machine_name" value="mst110cr_2"/>
+            <Action ID="WaitForClick" button_info="{machine_name} : 1つめの待機位置" window_title="{machine_name} : Stop1"/>
+            <Action ID="WaitForClick" button_info="{machine_name} : 2つめの待機位置" window_title="{machine_name} : Stop2"/>
+            <Action ID="WaitForClick" button_info="{machine_name} : 3つめの待機位置" window_title="{machine_name} : Stop3"/>
         </Sequence>
     </BehaviorTree>
     <!-- ////////// -->
     <TreeNodesModel>
-        <Action ID="MongoValueReader">
-            <input_port name="mongo_param_name"/>
-            <input_port name="mongo_record_name"/>
-            <input_port name="output_port"/>
-        </Action>
         <Action ID="ConditionalExpression">
             <input_port name="conditional_expression"/>
         </Action>
@@ -26,18 +22,23 @@
         </Decorator>
         <Action ID="LeafNodeBulldozer">
             <input_port default="d37pxi" name="model_name"/>
-            <inout_port name="record_name"/>
             <inout_port name="primitive_name"/>
+            <inout_port name="record_name"/>
         </Action>
         <Action ID="LeafNodeCrawlerDump">
             <input_port name="model_name"/>
-            <inout_port name="record_name"/>
             <inout_port name="primitive_name"/>
+            <inout_port name="record_name"/>
         </Action>
         <Action ID="LeafNodeExcavator">
             <input_port default="zx200" name="model_name"/>
-            <inout_port name="record_name"/>
             <inout_port name="primitive_name"/>
+            <inout_port name="record_name"/>
+        </Action>
+        <Action ID="MongoValueReader">
+            <input_port name="mongo_param_name"/>
+            <input_port name="mongo_record_name"/>
+            <input_port name="output_port"/>
         </Action>
         <Action ID="MongoValueWriter">
             <input_port name="input_value"/>
