@@ -138,7 +138,7 @@
                                         <AlwaysSuccess/>
                                     </IfThenElse>
                                     <IfThenElse>
-                                        <Action ID="ConditionalExpression" conditional_expression="main_label == &quot;main&quot; or sub_label == &quot;sub&quot;  and decided_next_section == &quot;not_decided&quot;"/>
+                                        <Action ID="ConditionalExpression" conditional_expression="(main_label == &quot;main&quot; or sub_label == &quot;sub&quot;) and decided_next_section == &quot;not_decided&quot;"/>
                                         <Sequence>
                                             <Action ID="MongoValueReader" mongo_param_name="preferred_direction" mongo_record_name="{CURRENT_SECTION}" output_port="preferred_direction"/>
                                             <IfThenElse>

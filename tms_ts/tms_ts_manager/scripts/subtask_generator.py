@@ -87,10 +87,23 @@ class SubtaskGenerator(Node):
         self.task_sequence = ET.tostring(root, encoding='unicode', method='xml')
         self.task_sequence = '\n'.join(line.strip() for line in self.task_sequence.split('\n'))
         self.task_sequence = re.sub(r'\n', '', self.task_sequence)
-        keyword_pattern = re.compile(r'(zx120|zx200|ic120)', re.I)
-        matches = keyword_pattern.findall(self.task_sequence)
-        unique_keywords = set(match.lower() for match in matches)
-        self.model_name = ",".join(unique_keywords)
+        self.model_name = ",".join(self.extract_model_names(root))
+
+    # BehaviorTree内の各ノードのmodel_name属性をすべて取得する関数（出現順・重複なし）
+    # TreeNodesModel内のデフォルト値、空文字、サブタスク用プレースホルダ($model_name$)、
+    # blackboard参照({key})は実際の機体名ではないため除外する
+    def extract_model_names(self, root):
+        model_names = []
+        for behavior_tree in root.iter('BehaviorTree'):
+            for element in behavior_tree.iter():
+                name = (element.get('model_name') or '').strip()
+                if not name:
+                    continue
+                if (name.startswith('$') and name.endswith('$')) or (name.startswith('{') and name.endswith('}')):
+                    continue
+                if name not in model_names:
+                    model_names.append(name)
+        return model_names
         
     
     # 必要であればタスク列をテキストファイルとして出力する関数
