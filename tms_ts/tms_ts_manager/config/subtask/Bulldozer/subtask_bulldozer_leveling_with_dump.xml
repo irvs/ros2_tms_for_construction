@@ -18,7 +18,6 @@
                         <IfThenElse>
                             <Action ID="ConditionalExpression" conditional_expression="moved_flg == false"/>
                             <Sequence>
-                                <Action ID="WaitForClick" button_info="{model_name} navigete to wait point" window_title="{model_name} navigete to wait point"/>
                                 <Action ID="LeafNodeBulldozer" blade_hold="" model_name="$model_name$" primitive_name="primitive_bulldozer_navigate_anywhere" record_name="{bull_waypoint}"/>
                                 <Action ID="MongoValueWriter" input_type="" input_value="true" mongo_param_name="entering_permission_flg" mongo_record_name="$machine_record_name$"/>
                                 <Action ID="SetLocalBlackboard" output_key="moved_flg" value="true"/>
@@ -47,8 +46,9 @@
                                     <Repeat num_cycles="{bull_leveling_path_length}">
                                         <Sequence>
                                             <Action ID="MongoArrayReader" mongo_param_name="waypoints_record_name" mongo_record_name="$machine_record_name$" output_port="bull_leveling_path" output_type="{patn_num}"/>
-                                            <Action ID="WaitForClick" button_info="{model_name} navigete" window_title="navigete to {bull_leveling_path}"/>
-                                            <Action ID="LeafNodeBulldozer" blade_hold="" model_name="$model_name$" primitive_name="primitive_bulldozer_follow_waypoints" record_name="{bull_leveling_path}"/>
+                                            <ForceSuccess>
+                                                <Action ID="LeafNodeBulldozer" blade_hold="" model_name="$model_name$" primitive_name="primitive_bulldozer_follow_waypoints" record_name="{bull_leveling_path}"/>
+                                            </ForceSuccess>
                                             <Action ID="Counter" key="patn_num"/>
                                         </Sequence>
                                     </Repeat>

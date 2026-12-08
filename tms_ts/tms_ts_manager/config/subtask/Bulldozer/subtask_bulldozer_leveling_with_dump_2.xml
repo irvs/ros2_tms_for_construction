@@ -43,6 +43,7 @@
                                     <Action ID="BulldozerPathCreater" block_data="{leveling_block}" bull_data="$machine_record_name$"/>
                                     <Action ID="MongoArrayReader" mongo_param_name="waypoints_record_name" mongo_record_name="$machine_record_name$" output_port="bull_leveling_path_length" output_type="len"/>
                                     <Action ID="SetLocalBlackboard" output_key="patn_num" value="&quot;0&quot;"/>
+                                    <Action ID="WaitForClick" button_info="bull" window_title="bull"/>
                                     <Repeat num_cycles="{bull_leveling_path_length}">
                                         <Sequence>
                                             <Action ID="MongoArrayReader" mongo_param_name="waypoints_record_name" mongo_record_name="$machine_record_name$" output_port="bull_leveling_path" output_type="{patn_num}"/>
