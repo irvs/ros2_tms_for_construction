@@ -8,7 +8,7 @@
                 <Action ID="ExecuteSubtask" machine_record_name="" model_name="mst110cr" subtask_name="subtask_dump_loaded" subtask_parameters="swing_angle_for_loading:,swing_angle_for_runing:,arrival_flg_record_name:,loaded_flg_record_name:" terminate_condition=""/>
                 <Action ID="MongoValueWriter" input_type="" input_value="up" mongo_param_name="UP_DOWN" mongo_record_name="SAMPLE_BLACKBOARD_mst110cr"/>
                 <Action ID="ExecuteSubtask" machine_record_name="SAMPLE_BLACKBOARD_mst110cr" model_name="mst110cr" subtask_name="subtask_dump_cruise" subtask_parameters="start_status:3725960300000" terminate_condition="3725960300004"/>
-                <Action ID="ExecuteSubtask" machine_record_name="" model_name="mst110cr" subtask_name="subtask_dump_release" subtask_parameters="dump_up_angle:RELEASE_ANGLE_UP,dump_down_angle:RELEASE_ANGLE_DOWN,time:5000" terminate_condition=""/>
+                <Action ID="ExecuteSubtask" machine_record_name="" model_name="mst110cr" subtask_name="subtask_dump_release" subtask_parameters="dump_up_angle:release_angle_up,dump_down_angle:release_angle_down,time:5000" terminate_condition=""/>
                 <Action ID="MongoValueWriter" input_type="" input_value="down" mongo_param_name="UP_DOWN" mongo_record_name="SAMPLE_BLACKBOARD_mst110cr"/>
                 <Action ID="ExecuteSubtask" machine_record_name="SAMPLE_BLACKBOARD_mst110cr" model_name="mst110cr" subtask_name="subtask_dump_cruise" subtask_parameters="start_status:3725960300004" terminate_condition="3725960300000"/>
                 <Action ID="MongoValueWriter" input_type="" input_value="up" mongo_param_name="UP_DOWN" mongo_record_name="SAMPLE_BLACKBOARD_mst110cr"/>

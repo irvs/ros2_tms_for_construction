@@ -6,7 +6,7 @@
             <Sequence>
                 <Parallel failure_threshold="1" success_threshold="2">
                     <Action  model_name="zx200" ID="LeafNodeExcavator" record_name="initial_pose" primitive_name="primitive_excavator_change_pose"/>
-                    <Action  model_name="ic120" ID="LeafNodeCrawlerDump" record_name="LOAD_PATH_1" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+                    <Action  model_name="ic120" ID="LeafNodeCrawlerDump" record_name="load_path_1" primitive_name="primitive_crawlerdump_follow_waypoints"/>
                 </Parallel>
                 <Repeat num_cycles="1">
                     <Sequence>
@@ -20,8 +20,8 @@
                 <Parallel failure_threshold="1" success_threshold="2">
                     <Action  model_name="zx200" ID="LeafNodeExcavator" record_name="initial_pose" primitive_name="primitive_excavator_change_pose"/>
                     <Sequence>
-                        <Action  model_name="ic120" ID="LeafNodeCrawlerDump" record_name="RELEASE_PATH" primitive_name="primitive_crawlerdump_follow_waypoints"/>
-                        <Action  model_name="ic120" ID="LeafNodeCrawlerDump" record_name="LOAD_PATH_2" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+                        <Action  model_name="ic120" ID="LeafNodeCrawlerDump" record_name="release_path" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+                        <Action  model_name="ic120" ID="LeafNodeCrawlerDump" record_name="load_path_2" primitive_name="primitive_crawlerdump_follow_waypoints"/>
                     </Sequence>
                 </Parallel>
             </Sequence>

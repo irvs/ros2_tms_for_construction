@@ -3,10 +3,10 @@
     <!-- ////////// -->
     <BehaviorTree ID="BehaviorTree">
         <Sequence>
-            <Action ID="LeafNodeCrawlerDump" model_name="ic120_1" record_name="SIM_LOAD_POINT" primitive_name="primitive_crawlerdump_follow_waypoints"/>
-            <Action ID="LeafNodeCrawlerDump" model_name="ic120_1" record_name="SIM_RELEASE_PATH" primitive_name="primitive_crawlerdump_follow_waypoints"/>
-            <Action ID="LeafNodeCrawlerDump" model_name="ic120_1" record_name="SIM_LOAD_PATH" primitive_name="primitive_crawlerdump_follow_waypoints"/>
-            <Action ID="LeafNodeCrawlerDump" model_name="ic120_1" record_name="SIM_LOAD_POINT" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+            <Action ID="LeafNodeCrawlerDump" model_name="ic120_1" record_name="sim_load_point" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+            <Action ID="LeafNodeCrawlerDump" model_name="ic120_1" record_name="sim_release_path" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+            <Action ID="LeafNodeCrawlerDump" model_name="ic120_1" record_name="sim_load_path" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+            <Action ID="LeafNodeCrawlerDump" model_name="ic120_1" record_name="sim_load_point" primitive_name="primitive_crawlerdump_follow_waypoints"/>
         </Sequence>
     </BehaviorTree>
     <!-- ////////// -->

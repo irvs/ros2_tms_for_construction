@@ -18,7 +18,7 @@
             <Action ID="SetLocalBlackboard" output_key="hold_soil_while_elevating_pose_n" value="hold_soil_while_elevating_pose_1"/>
             <Action ID="SetLocalBlackboard" output_key="hold_soil_while_turning_pose_n" value="hold_soil_while_turning_pose_1"/>
             <Action ID="SetLocalBlackboard" output_key="release_pose_n" value="release_pose_1"/>
-            <Action ID="SetLocalBlackboard" output_key="release_angle_n" value="release_angle_1"/>
+            <Action ID="SetLocalBlackboard" output_key="release_angle_n" value="release_angle_up"/>
             <Action ID="SetLocalBlackboard" output_key="after_release_soil_pose_n" value="after_release_soil_pose_1"/>
             <Action ID="SetLocalBlackboard" output_key="counter_flg_1" value="false"/>
             <Action ID="SetLocalBlackboard" output_key="counter_flg_2" value="false"/>
