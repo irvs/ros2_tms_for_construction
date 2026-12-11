@@ -7,6 +7,10 @@
             <Action ID="LeafNodeExcavator" model_name="zx200" previous_target_record_name="target_excavate_pose_1" primitive_name="primitive_excavator_change_pose_plan" target_record_name="target_excavate_pose_2"/>
             <Action ID="LeafNodeExcavator" model_name="zx200" previous_target_record_name="target_excavate_pose_2" primitive_name="primitive_excavator_change_pose_plan" target_record_name="target_excavate_pose_3"/>
             <Action ID="LeafNodeExcavator" model_name="zx200" previous_target_record_name="" primitive_name="primitive_excavator_change_pose_execute_from_plan" target_record_name="target_excavate_pose_1,target_excavate_pose_2,target_excavate_pose_3"/>
+            <Action ID="LeafNodeExcavator" model_name="zx200" previous_target_record_name="" primitive_name="primitive_excavator_change_pose_plan" target_record_name="target_release_pose_1"/>
+            <Action ID="LeafNodeExcavator" model_name="zx200" previous_target_record_name="target_release_pose_1" primitive_name="primitive_excavator_change_pose_plan" target_record_name="target_release_pose_2"/>
+            <Action ID="LeafNodeExcavator" model_name="zx200" previous_target_record_name="target_release_pose_2" primitive_name="primitive_excavator_change_pose_plan" target_record_name="target_release_pose_3"/>
+            <Action ID="LeafNodeExcavator" model_name="zx200" previous_target_record_name="" primitive_name="primitive_excavator_change_pose_execute_from_plan" target_record_name="target_release_pose_1,target_release_pose_2,target_release_pose_3"/>
         </Sequence>
     </BehaviorTree>
     <!-- ////////// -->

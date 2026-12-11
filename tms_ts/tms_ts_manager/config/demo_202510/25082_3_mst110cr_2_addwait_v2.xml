@@ -62,8 +62,8 @@
                                                     <Action ID="MongoValueWriter" input_value="true" mongo_param_name="LOADAREA" mongo_record_name="SAMPLE_BLACKBOARD_SIPDEMO202508"/>
                                                     <Action ID="MongoValueWriter" input_value="false" mongo_param_name="ARRIVAL_FLG" mongo_record_name="SAMPLE_BLACKBOARD_SIPDEMO202508"/>
                                                     <Sequence>
-                                                        <Action ID="WaitForClick" button_info="SWING_ANGLE_FRONT_待機" window_title="SWING_ANGLE_FRONT_待機mst110cr"/>
-                                                        <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="SWING_ANGLE_FRONT" primitive_name="primitive_crawlerdump_swing"/>
+                                                        <Action ID="WaitForClick" button_info="swing_angle_front_待機" window_title="swing_angle_front_待機mst110cr"/>
+                                                        <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="swing_angle_front" primitive_name="primitive_crawlerdump_swing"/>
                                                     </Sequence>
                                                     <Sequence>
                                                         <Action ID="WaitForClick" button_info="R1_SIGNAL_POINT_待機" window_title="R1_SIGNAL_POINT_待機mst110cr"/>
@@ -242,12 +242,12 @@
                                                     </Sequence>
                                                     <Action ID="MongoValueWriter" input_value="1" mongo_param_name="Release_Count" mongo_record_name="SAMPLE_BLACKBOARD_SIPDEMO202508"/>
                                                     <Sequence>
-                                                        <Action ID="WaitForClick" button_info="RELEASE_ANGLE_UP_待機" window_title="RELEASE_ANGLE_UP_待機mst110cr"/>
-                                                        <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="RELEASE_ANGLE_UP" primitive_name="primitive_crawlerdump_release_soil"/>
+                                                        <Action ID="WaitForClick" button_info="release_angle_up_待機" window_title="release_angle_up_待機mst110cr"/>
+                                                        <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="release_angle_up" primitive_name="primitive_crawlerdump_release_soil"/>
                                                     </Sequence>
                                                     <Sequence>
-                                                        <Action ID="WaitForClick" button_info="RELEASE_ANGLE_DOWN_待機" window_title="RELEASE_ANGLE_DOWN_待機mst110cr"/>
-                                                        <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="RELEASE_ANGLE_DOWN" primitive_name="primitive_crawlerdump_release_soil"/>
+                                                        <Action ID="WaitForClick" button_info="release_angle_down_待機" window_title="release_angle_down_待機mst110cr"/>
+                                                        <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="release_angle_down" primitive_name="primitive_crawlerdump_release_soil"/>
                                                     </Sequence>
                                                     <Action ID="MongoValueWriter" input_value="2" mongo_param_name="Release_Count" mongo_record_name="SAMPLE_BLACKBOARD_SIPDEMO202508"/>
                                                     <Action ID="MongoValueWriter" input_value="false" mongo_param_name="UP_DOWN" mongo_record_name="SAMPLE_BLACKBOARD_mst110cr_2"/>

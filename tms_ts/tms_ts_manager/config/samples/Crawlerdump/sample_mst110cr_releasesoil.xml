@@ -2,7 +2,7 @@
 <root main_tree_to_execute="BehaviorTree">
     <!-- ////////// -->
     <BehaviorTree ID="BehaviorTree">
-        <Action  model_name="mst110cr" ID="LeafNodeCrawlerDump" record_name="RELEASE_ANGLE_UP" primitive_name="primitive_crawlerdump_release_soil"/>
+        <Action  model_name="mst110cr" ID="LeafNodeCrawlerDump" record_name="release_angle_up" primitive_name="primitive_crawlerdump_release_soil"/>
     </BehaviorTree>
     <!-- ////////// -->
     <TreeNodesModel>

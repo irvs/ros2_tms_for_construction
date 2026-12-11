@@ -30,11 +30,11 @@
                                                             <Action ID="ConditionalExpressionBool" conditional_expression_bool="SENSING_LOADED_FLG == true"/>
                                                             <Sequence>
                                                                 <Action ID="MongoValueWriter" input_value="false" mongo_param_name="ARRIVAL_FLG" mongo_record_name="SAMPLE_BLACKBOARD_SHIMIZU"/>
-                                                                <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="RELEASE_PATH" primitive_name="primitive_crawlerdump_follow_waypoints"/>
-                                                                <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="release_angle_1" primitive_name="primitive_crawlerdump_release_soil"/>
-                                                                <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="release_angle_2" primitive_name="primitive_crawlerdump_release_soil"/>
+                                                                <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="release_path" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+                                                                <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="release_angle_up" primitive_name="primitive_crawlerdump_release_soil"/>
+                                                                <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="release_angle_down" primitive_name="primitive_crawlerdump_release_soil"/>
                                                                 <Action ID="MongoValueWriter" input_value="false" mongo_param_name="SENSING_LOADED_FLG" mongo_record_name="SAMPLE_BLACKBOARD_SHIMIZU"/>
-                                                                <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="LOAD_PATH" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+                                                                <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="load_path" primitive_name="primitive_crawlerdump_follow_waypoints"/>
                                                                 <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="LOAD_POINT" primitive_name="primitive_crawlerdump_follow_waypoints"/>
                                                                 <AlwaysFailure/>
                                                             </Sequence>
@@ -45,11 +45,11 @@
                                                                         <Action ID="ConditionalExpressionBool" conditional_expression_bool="SENSING_CHECK_MOUND_FLG == true"/>
                                                                         <Sequence>
                                                                             <Action ID="MongoValueWriter" input_value="false" mongo_param_name="ARRIVAL_FLG" mongo_record_name="SAMPLE_BLACKBOARD_SHIMIZU"/>
-                                                                            <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="RELEASE_PATH" primitive_name="primitive_crawlerdump_follow_waypoints"/>
-                                                                            <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="release_angle_1" primitive_name="primitive_crawlerdump_release_soil"/>
-                                                                            <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="release_angle_2" primitive_name="primitive_crawlerdump_release_soil"/>
+                                                                            <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="release_path" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+                                                                            <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="release_angle_up" primitive_name="primitive_crawlerdump_release_soil"/>
+                                                                            <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="release_angle_down" primitive_name="primitive_crawlerdump_release_soil"/>
                                                                             <Action ID="MongoValueWriter" input_value="false" mongo_param_name="SENSING_LOADED_FLG" mongo_record_name="SAMPLE_BLACKBOARD_SHIMIZU"/>
-                                                                            <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="LOAD_PATH" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+                                                                            <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="load_path" primitive_name="primitive_crawlerdump_follow_waypoints"/>
                                                                             <Action ID="LeafNodeCrawlerDump" model_name="ic120" record_name="LOAD_POINT" primitive_name="primitive_crawlerdump_follow_waypoints"/>
                                                                             <Action ID="MongoValueWriter" input_value="false" mongo_param_name="CONTINUE_FLG" mongo_record_name="SAMPLE_BLACKBOARD_SHIMIZU"/>
                                                                             <AlwaysFailure/>

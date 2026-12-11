@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="MainTree">
+    <!-- ////////// -->
+    <BehaviorTree ID="MainTree">
+        <Sequence name="root_sequence">
+            <Action ID="LeafNodeCrawlerDump" model_name="mst110cr" primitive_name="primitive_crawlerdump_follow_waypoints" read_direction="up" record_name="waypoints_1"/>
+            <Action ID="LeafNodeCrawlerDump" model_name="mst110cr" primitive_name="primitive_crawlerdump_follow_waypoints" read_direction="down" record_name="waypoints_1"/>
+        </Sequence>
+    </BehaviorTree>
+    <!-- ////////// -->
+    <TreeNodesModel>
+        <Action ID="LeafNodeCrawlerDump">
+            <input_port name="model_name"/>
+            <inout_port name="record_name"/>
+            <inout_port name="primitive_name"/> 
+            <inout_port name="read_direction"/> 
+        </Action>
+    </TreeNodesModel>
+    <!-- ////////// -->
+</root>

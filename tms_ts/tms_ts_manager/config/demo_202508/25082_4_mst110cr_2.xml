@@ -52,7 +52,7 @@
                                                 <Sequence>
                                                     <Action ID="MongoValueWriter" input_value="true" mongo_param_name="LOADAREA" mongo_record_name="SAMPLE_BLACKBOARD_SIPDEMO202508"/>
                                                     <Action ID="MongoValueWriter" input_value="false" mongo_param_name="ARRIVAL_FLG" mongo_record_name="SAMPLE_BLACKBOARD_SIPDEMO202508"/>
-                                                    <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="SWING_ANGLE_FRONT" primitive_name="primitive_crawlerdump_swing"/>
+                                                    <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="swing_angle_front" primitive_name="primitive_crawlerdump_swing"/>
                                                     <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="R1_SIGNAL_POINT" primitive_name="primitive_crawlerdump_follow_waypoints"/>
                                                     <Action ID="MongoValueWriter" input_value="false" mongo_param_name="LOADED_FLG" mongo_record_name="SAMPLE_BLACKBOARD_SIPDEMO202508"/>
                                                     <Action ID="MongoValueWriter" input_value="2" mongo_param_name="CURRENT_LOCATION" mongo_record_name="SAMPLE_BLACKBOARD_mst110cr_2"/>
@@ -193,8 +193,8 @@
                                                 <Sequence>
                                                     <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="RELEASE_POINT" primitive_name="primitive_crawlerdump_follow_waypoints"/>
                                                     <Action ID="MongoValueWriter" input_value="1" mongo_param_name="Release_Count" mongo_record_name="SAMPLE_BLACKBOARD_SIPDEMO202508"/>
-                                                    <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="RELEASE_ANGLE_UP" primitive_name="primitive_crawlerdump_release_soil"/>
-                                                    <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="RELEASE_ANGLE_DOWN" primitive_name="primitive_crawlerdump_release_soil"/>
+                                                    <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="release_angle_up" primitive_name="primitive_crawlerdump_release_soil"/>
+                                                    <Action ID="LeafNodeCrawlerDump" model_name="mst110cr_2" record_name="release_angle_down" primitive_name="primitive_crawlerdump_release_soil"/>
                                                     <Action ID="MongoValueWriter" input_value="2" mongo_param_name="Release_Count" mongo_record_name="SAMPLE_BLACKBOARD_SIPDEMO202508"/>
                                                     <Action ID="MongoValueWriter" input_value="false" mongo_param_name="UP_DOWN" mongo_record_name="SAMPLE_BLACKBOARD_mst110cr_2"/>
                                                     <Action ID="MongoValueWriter" input_value="10" mongo_param_name="CURRENT_LOCATION" mongo_record_name="SAMPLE_BLACKBOARD_mst110cr_2"/>

@@ -3,8 +3,8 @@
     <!-- ////////// -->
     <BehaviorTree ID="BehaviorTree">
         <Sequence>
-            <Action  model_name="mst2200" ID="LeafNodeCrawlerDump" record_name="release_angle_1" primitive_name="primitive_crawlerdump_release_soil"/>
-            <Action  model_name="mst2200" ID="LeafNodeCrawlerDump" record_name="release_angle_2" primitive_name="primitive_crawlerdump_release_soil"/>
+            <Action  model_name="mst2200" ID="LeafNodeCrawlerDump" record_name="release_angle_up" primitive_name="primitive_crawlerdump_release_soil"/>
+            <Action  model_name="mst2200" ID="LeafNodeCrawlerDump" record_name="release_angle_down" primitive_name="primitive_crawlerdump_release_soil"/>
         </Sequence>
     </BehaviorTree>
     <!-- ////////// -->
