@@ -3,7 +3,8 @@
     <!-- ////////// -->
     <BehaviorTree ID="MainTree">
         <Sequence name="root_sequence">
-            <Action  model_name="mst110cr" ID="LeafNodeCrawlerDump" record_name="sim_load_path" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+            <Action ID="LeafNodeCrawlerDump" model_name="mst110cr" primitive_name="primitive_crawlerdump_follow_waypoints" read_direction="up" record_name="waypoints_1"/>
+            <Action ID="LeafNodeCrawlerDump" model_name="mst110cr" primitive_name="primitive_crawlerdump_follow_waypoints" read_direction="down" record_name="waypoints_1"/>
         </Sequence>
     </BehaviorTree>
     <!-- ////////// -->
@@ -11,7 +12,8 @@
         <Action ID="LeafNodeCrawlerDump">
             <input_port name="model_name"/>
             <inout_port name="record_name"/>
-            <inout_port name="primitive_name"/>
+            <inout_port name="primitive_name"/> 
+            <inout_port name="read_direction"/> 
         </Action>
     </TreeNodesModel>
     <!-- ////////// -->
