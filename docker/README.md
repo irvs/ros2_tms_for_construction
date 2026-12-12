@@ -21,7 +21,7 @@ docker compose exec tms restore-db.sh                 # DB seed 投入（初回�
 
 前提・ワークスペース構造・各ステップの解説は [docs/setup.md](docs/setup.md) を参照。
 
-### 動作確認 (task_id=4)
+### 動作確認 (task_id=1)
 
 Unity ([pwri-opera/OperaSim-PhysX](https://github.com/pwri-opera/OperaSim-PhysX)) を別途起動した状態で 2 ターミナルで実行:
 
@@ -49,14 +49,14 @@ docker compose down         # コンテナ停止（named volume は保持）
 ## ドキュメント
 
 - [docs/setup.md](docs/setup.md) — 前提・ワークスペース構造・起動手順（詳細）・RMW(DDS)切替
-- [docs/usage.md](docs/usage.md) — `task_id=4` 完走手順（Terminal 1 / 2、Unity 設定、RViz 操作、緑ボタン）
+- [docs/usage.md](docs/usage.md) — `task_id=1` 完走手順（Terminal 1 / 2、Unity 設定、RViz 操作、緑ボタン）
 - [docs/known-issues.md](docs/known-issues.md) — 既知の制約・トラブルシュート
 
 ## `docker/` 配下ファイル
 
 | ファイル | 役割 |
 |---|---|
-| `Dockerfile` | ベース image + ROS 2 依存 + source build (BehaviorTree.CPP / mongocxx / mongo-c-driver) + `vcs import` |
+| `Dockerfile` | ベース image + ROS 2 依存 (MoveIt 2 / ros2_control / nav2_msgs などを列挙) + source build (BehaviorTree.CPP / mongocxx / mongo-c-driver) + `vcs import` |
 | `Dockerfile.dockerignore` | このビルド専用の ignore ファイル（BuildKit の per-Dockerfile ignore）。allowlist 形式でビルドコンテキストを絞る |
 | `compose.yaml` | `mongodb`（`mongo:6.0`）と `tms` の 2 サービス、named volume、X11 forward、`network_mode: host`、`tms` には Fast DDS 使用時の SHM lock 用に `shm_size: 1g` を割当。`RMW_IMPLEMENTATION` で Cyclone DDS(既定)/Fast DDS、`CYCLONEDDS_URI` で discovery profile を切替 |
 | `cyclonedds.xml` | Cyclone DDS の discovery profile（loopback-only + `DontRoute`）。compose の `CYCLONEDDS_URI` 既定がこれを指す。詳細は [docs/setup.md](docs/setup.md) |
