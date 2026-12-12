@@ -2,27 +2,57 @@
     <TreeNodesModel>
 
         <Action ID="LeafNodeBulldozer">
-            <input_port name=" model_name" default="d37pxi_24"/>
+            <input_port name="model_name" default="d37pxi_24"/>
             <inout_port name="record_name"/>
-            <inout_port name="subtask_name"/> 
+            <inout_port name="primitive_name"/>
+            <inout_port name="blade_hold"/> 
         </Action>
         
         
         <Action ID="LeafNodeCrawlerDump">
-            <input_port name=" model_name"/>
+            <input_port name="model_name"/>
             <inout_port name="record_name"/>
-            <inout_port name="subtask_name"/> 
+            <inout_port name="primitive_name"/> 
+            <inout_port name="read_direction"/> 
         </Action>
 
         <Action ID="LeafNodeExcavator">
-            <input_port name=" model_name" default="zx200"/>
-            <inout_port name="record_name"/>
-            <inout_port name="subtask_name"/> 
+            <input_port name="model_name" default="zx200"/>
+            <inout_port name="previous_target_record_name"/>
+            <inout_port name="target_record_name"/>
+            <inout_port name="primitive_name"/> 
         </Action>
 
-        <Action ID="BlackboardValueReaderMongo">
+        <Action ID="LeafNodeExcavatorAssist">
+            <input_port name="model_name" default="zx200"/>
+            <inout_port name="record_name"/>
+            <inout_port name="primitive_name"/> 
+        </Action>
+
+        <Action ID="MongoValueReader">
             <input_port name="mongo_param_name"/>
             <input_port name="mongo_record_name"/>
+            <input_port name="output_port"/>
+        </Action>
+
+        <Action ID="MongoArrayReader">
+            <input_port name="mongo_param_name"/>
+            <input_port name="mongo_record_name"/>
+            <input_port name="output_port"/>
+            <inout_port name="output_type"/>
+        </Action>
+
+        <Action ID="MongoDictArrayReader">
+            <input_port name="mongo_param_name"/>
+            <input_port name="mongo_record_name"/>
+            <input_port name="search_key"/>
+            <input_port name="output_port"/>
+            <input_port name="output_type"/>
+        </Action>
+
+        <Action ID="MongoValueSearcher">
+            <input_port name="mongo_param_name"/>
+            <input_port name="mongo_value"/>
             <input_port name="output_port"/>
         </Action>
     
@@ -30,7 +60,23 @@
             <input_port name="mongo_param_name"/>
             <input_port name="mongo_record_name"/>
             <input_port name="input_value"/>
+            <input_port name="input_type"/>
         </Action>
+
+        <Action ID="MongoArrayWriter">
+            <input_port name="mongo_record_name"/>
+            <input_port name="mongo_param_name"/>
+            <input_port name="input_value"/>
+            <input_port name="operation"/>  
+            <input_port name="search_key"/>
+        </Action>  
+
+        <Action ID="MongoRouteOrientationUpdater">
+            <input_port name="model_name"/>
+            <input_port name="record_name"/>
+            <inout_port name="read_direction"/> 
+            <inout_port name="goal_direction"/>
+        </Action>  
 
         <Action ID="ConditionalExpression">
             <input_port name="conditional_expression"/>
@@ -38,10 +84,20 @@
 
         <Decorator ID="KeepRunningUntilFlgup">
             <input_port name="key"/>        
-        </Decorator>     
+            <input_port name="while_or_dowhile"/>
+        </Decorator>
+
+        <Action ID="SetCurrentTimeToLocalBlackboard">
+            <input_port name="output_key"/>
+        </Action> 
 
         <Action ID="SetLocalBlackboard">
             <input_port name="value"/>
+            <inout_port name="output_key"/>
+        </Action> 
+
+        <Action ID="LocalBlackboardCaluculator">
+            <input_port name="calculation_formula"/>
             <inout_port name="output_key"/>
         </Action>          
 
@@ -50,6 +106,11 @@
             <inout_port name="counter_key"/>
         </Action>      
 
+        <Action ID="ExtractTrailingNumberToBlackboard">
+            <inout_port name="source_key"/>
+            <inout_port name="stored_key"/>
+        </Action>
+
         <Action ID="Counter">
             <input_port name="key"/>
         </Action>     
@@ -57,7 +118,31 @@
         <Action ID="WaitForClick">
             <input_port name="window_title"/>
             <input_port name="button_info"/>
-        </Action>      
+        </Action>  
+
+        <Action ID="WaitTimer">
+            <input_port name="seconds"/>
+        </Action>   
+
+        <Action ID="LeafNodeCommon">
+            <input_port name="model_name"/>
+            <inout_port name="record_name"/>
+            <inout_port name="primitive_name"/> 
+        </Action>   
+
+        <Action ID="ExecuteSubtask">
+            <input_port name="model_name"/>
+            <input_port name="subtask_name"/>
+            <input_port name="machine_record_name"/>
+            <input_port name="terminate_condition"/>
+            <input_port name="subtask_parameters"/>
+        </Action>
+
+        <Action ID="BulldozerPathCreater">
+            <input_port name="block_data"/>
+            <inout_port name="bull_data"/>
+        </Action>
+
 
     </TreeNodesModel>
 </root>

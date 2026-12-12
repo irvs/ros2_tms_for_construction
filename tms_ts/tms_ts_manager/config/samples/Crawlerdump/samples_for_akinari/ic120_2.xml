@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<root main_tree_to_execute="BehaviorTree">
+    <!-- ////////// -->
+    <BehaviorTree ID="BehaviorTree">
+        <Sequence>
+            <Action ID="LeafNodeCrawlerDump" model_name="ic120_2" record_name="sim_load_point" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+            <Action ID="LeafNodeCrawlerDump" model_name="ic120_2" record_name="sim_release_path" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+            <Action ID="LeafNodeCrawlerDump" model_name="ic120_2" record_name="sim_load_path" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+            <Action ID="LeafNodeCrawlerDump" model_name="ic120_2" record_name="sim_load_point" primitive_name="primitive_crawlerdump_follow_waypoints"/>
+        </Sequence>
+    </BehaviorTree>
+    <!-- ////////// -->
+    <TreeNodesModel>
+        <Action ID="BlackboardValueChecker">
+            <inout_port name="key"/>
+        </Action>
+        <Action ID="MongoValueReader">
+            <input_port name="mongo_param_name" type="std::string"/>
+            <input_port name="mongo_record_name" type="std::string"/>
+            <input_port name="output_port" type="std::string"/>
+        </Action>
+        <Action ID="BlackboardValueWriterSrv">
+            <inout_port name="output_key"/>
+            <inout_port name="value"/>
+        </Action>
+        <Action ID="BlackboardValueWriterTopic">
+            <inout_port name="output_key"/>
+            <inout_port name="value"/>
+        </Action>
+        <Action ID="ConditionalExpression">
+            <input_port name="conditional_expression"/>
+        </Action>
+        <Action ID="ConditionalExpressionBool">
+            <input_port name="conditional_expression_bool" type="std::string"/>
+        </Action>
+        <Action ID="LeafNodeCrawlerDump">
+            <input_port name="model_name" type="float"/>
+            <input_port name="record_name" type="float"/>
+            <input_port name="primitive_name" type="float"/>
+        </Action>
+        <Action ID="LeafNodeExcavator">
+            <input_port default="zx200" name=" model_name"/>
+            <inout_port name="record_name"/>
+            <inout_port name="primitive_name"/>
+        </Action>
+        <Action ID="MongoValueWriter">
+            <input_port name="input_value" type="std::string"/>
+            <input_port name="mongo_param_name" type="std::string"/>
+            <input_port name="mongo_record_name" type="std::string"/>
+        </Action>
+    </TreeNodesModel>
+    <!-- ////////// -->
+</root>

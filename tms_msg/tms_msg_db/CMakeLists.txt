@@ -24,7 +24,9 @@ find_package(sensor_msgs REQUIRED)
 find_package(shape_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
+find_package(trajectory_msgs REQUIRED)
 find_package(ament_lint_auto REQUIRED)
+find_package(visualization_msgs REQUIRED)
 ament_lint_auto_find_test_dependencies()
 #find_package(message_package REQUIRED)
 
@@ -79,6 +81,8 @@ rosidl_generate_interfaces(tms_msg_db
   shape_msgs
   geometry_msgs
   nav_msgs
+  trajectory_msgs
+  visualization_msgs
 )
 
 

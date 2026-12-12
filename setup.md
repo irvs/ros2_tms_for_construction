@@ -19,6 +19,9 @@ https://www.mongodb.com/docs/v6.0/tutorial/install-mongodb-on-ubuntu/
 
 https://www.mongodb.com/docs/compass/current/install/
 
+### Cyclone-DDS
+
+https://docs.ros.org/en/humble/Installation/RMW-Implementations/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html
 
 ### Related packages for ROS2-TMS-FOR-CONSTRUCTION
 - pymongo 4.3.3
@@ -116,6 +119,7 @@ cd ~/ros2-tms-for-construction_ws && colcon build --packages-select groot
 ```
 sudo apt install nlohmann-json3-dev
 sudo apt install rapidjson-dev
+sudo apt install libgtk-3-dev pkg-config
 ```
 
 ### Setup OPERA
@@ -124,7 +128,10 @@ mkdir -p \
   "$WS_SRC/opera/common" \
   "$WS_SRC/opera/simulator" \
   "$WS_SRC/opera/zx200" \
-  "$WS_SRC/opera/ic120"
+  "$WS_SRC/opera/ic120" \
+  "$WS_SRC/opera/mst110cr" \
+  "$WS_SRC/opera/d37pxi" \
+  "$WS_SRC/opera/opera_tools"
 
 # Install tms_if_for_opera
 git clone https://github.com/irvs/tms_if_for_opera.git "$WS_SRC/tms_if_for_opera"
@@ -144,6 +151,14 @@ git clone https://github.com/pwri-opera/zx200_ros2.git \
 git clone https://github.com/pwri-opera/ic120_ros2.git "$WS_SRC/opera/ic120/ic120_ros2"
 git clone https://github.com/pwri-opera/gnss_localizer_ros2.git "$WS_SRC/opera/common/gnss_localizer_ros2"
 
+# Install packages for OPERA-compatible crawler dump MST110CR
+git clone https://github.com/pwri-opera/mst110cr_ros2.git "$WS_SRC/opera/mst110cr/mst110cr_ros2"
+
+# Install packages for OPERA-compatible bulldozer D37PXI-24
+git clone https://github.com/pwri-opera/d37pxi_ros2.git "$WS_SRC/opera/d37pxi/d37pxi_ros2"
+
+# Install packages for opera_tools
+git clone -b main https://github.com/irvs/opera_tools.git "$WS_SRC/opera/opera_tools"
 ```
 
 
@@ -157,6 +172,13 @@ sudo apt -y install ros-humble-*nav2*
 sudo apt -y install ros-humble-robot-localization 
 #install tf package
 sudo apt -y install ros-humble-*tf*
+```
+
+### Setup Cyclone-DDS
+```
+# Install Cyclone DDS
+sudo apt install -y ros-humble-rmw-cyclonedds-cpp
+echo 'export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp' >> ~/.bashrc
 ```
 
 ### Build the workspace

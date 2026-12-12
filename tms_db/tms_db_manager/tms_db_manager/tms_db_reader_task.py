@@ -41,7 +41,10 @@ class TmsDbReaderTask(Node):
 
 
     def db_reader_srv_callback(self, request, response):
-        collection: pymongo.collection.Collection = self.db["task"]
+        if(request.task_or_subtask=="subtask"):
+            collection: pymongo.collection.Collection = self.db["subtask"]
+        else:
+            collection: pymongo.collection.Collection = self.db["task"]
         task: str = self.get_task_data(request.task_id, collection)
         response.task = task
         return response

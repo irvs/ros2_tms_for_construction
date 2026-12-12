@@ -36,14 +36,17 @@ class TaskGenerator(Node):
         db = client['rostmsdb']
         self.collection = db['task']
 
-        tms_ts_subtask_package_directory = get_package_share_directory(package_name)
+        tms_ts_manager_package_directory = get_package_share_directory(package_name)
         self.task_info = {"task_id": None, "type": None, "model_name": None, "description": None, "task_sequence": None}
 
         self.declare_parameter('bt_tree_xml_file_name', 'sample_construction_tree')
-        self.declare_parameter("output_text_file_directory_path", tms_ts_subtask_package_directory + '/config')
+        self.declare_parameter("output_text_file_directory_path", tms_ts_manager_package_directory + '/config')
         self.declare_parameter("output_file_name", 'task_sequence')
         self.declare_parameter("output_txt_file", False)
-        self.declare_parameter("description", "No Commented ...")
+
+        self.xml_file_name = self.get_parameter("bt_tree_xml_file_name").get_parameter_value().string_value
+
+        self.declare_parameter("description", self.xml_file_name + '.xml')
 
         self.xml_file_name = self.get_parameter("bt_tree_xml_file_name").get_parameter_value().string_value
         output_text_file_directory = self.get_parameter("output_text_file_directory_path").get_parameter_value().string_value
@@ -53,7 +56,7 @@ class TaskGenerator(Node):
         self.unique_task_sequence = True
 
         self.output_file_path = output_text_file_directory + "/" + output_file_name + '.txt'
-        self.xml_file_path = tms_ts_subtask_package_directory + '/config/' + self.xml_file_name + '.xml'
+        self.xml_file_path = tms_ts_manager_package_directory + '/config/' + self.xml_file_name + '.xml'
         self.get_logger().info(f"xml_file_path: {self.xml_file_path}")
 
         self.format_task_sequnece()
@@ -72,6 +75,9 @@ class TaskGenerator(Node):
         else:
             self.get_logger().info(f"This task sequence is already registered in the database. The task_id of the task sequence is {duplicated_task_id}.")
 
+        self.destroy_node()
+        rclpy.shutdown()
+
         
     # XML形式で記載されたBT treeを読み込んで整形し、文字列に変換する関数
     def format_task_sequnece(self):
@@ -80,10 +86,23 @@ class TaskGenerator(Node):
         self.task_sequence = ET.tostring(root, encoding='unicode', method='xml')
         self.task_sequence = '\n'.join(line.strip() for line in self.task_sequence.split('\n'))
         self.task_sequence = re.sub(r'\n', '', self.task_sequence)
-        keyword_pattern = re.compile(r'(zx120|zx200|ic120)', re.I)
-        matches = keyword_pattern.findall(self.task_sequence)
-        unique_keywords = set(match.lower() for match in matches)
-        self.model_name = ",".join(unique_keywords)
+        self.model_name = ",".join(self.extract_model_names(root))
+
+    # BehaviorTree内の各ノードのmodel_name属性をすべて取得する関数（出現順・重複なし）
+    # TreeNodesModel内のデフォルト値、空文字、サブタスク用プレースホルダ($model_name$)、
+    # blackboard参照({key})は実際の機体名ではないため除外する
+    def extract_model_names(self, root):
+        model_names = []
+        for behavior_tree in root.iter('BehaviorTree'):
+            for element in behavior_tree.iter():
+                name = (element.get('model_name') or '').strip()
+                if not name:
+                    continue
+                if (name.startswith('$') and name.endswith('$')) or (name.startswith('{') and name.endswith('}')):
+                    continue
+                if name not in model_names:
+                    model_names.append(name)
+        return model_names
         
     
     # 必要であればタスク列をテキストファイルとして出力する関数
@@ -132,9 +151,9 @@ class TaskGenerator(Node):
 def main(args=None):
     rclpy.init(args=args)
     task_generator = TaskGenerator()
-    rclpy.spin_once(task_generator)
-    task_generator.destroy_node()
-    rclpy.shutdown()
+    # rclpy.spin_once(task_generator)
+    # task_generator.destroy_node()
+    # rclpy.shutdown()
 
 if __name__ == '__main__':
     main()

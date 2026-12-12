@@ -59,9 +59,9 @@ echo "mongodb-org-mongos hold" | sudo dpkg --set-selections
 echo "mongodb-org-tools hold" | sudo dpkg --set-selections
 
 #MongoDB Compass
-wget https://downloads.mongodb.com/compass/mongodb-compass_1.43.0_amd64.deb
-sudo dpkg -i mongodb-compass_1.43.0_amd64.deb
-rm mongodb-compass_1.43.0_amd64.deb
+wget https://downloads.mongodb.com/compass/mongodb-compass_1.49.8_amd64.deb
+sudo dpkg -i mongodb-compass_1.49.8_amd64.deb
+rm mongodb-compass_1.49.8_amd64.deb
 
 # install required python packages
 sudo apt install -y pip
@@ -119,14 +119,26 @@ cd ~/ros2-tms-for-construction_ws && colcon build --packages-select groot
 #Install nlohmann-json library
 sudo apt install -y nlohmann-json3-dev
 
+#Install rapidjson library
+sudo apt install -y rapidjson-dev
+
+#Install libgtk-3-dev library
+sudo apt install -y libgtk-3-dev pkg-config
+
 #Setup OPERA
 mkdir -p \
   "$WS_SRC/opera/common" \
   "$WS_SRC/opera/simulator" \
   "$WS_SRC/opera/zx200" \
-  "$WS_SRC/opera/ic120"
+  "$WS_SRC/opera/ic120" \
+  "$WS_SRC/opera/mst110cr" \
+  "$WS_SRC/opera/d37pxi" \
+  "$WS_SRC/opera/opera_tools"
 
 # Install tms_if_for_opera
+git clone -b feature/primitive https://github.com/irvs/tms_if_for_opera.git "$WS_SRC/tms_if_for_opera"
+
+# Install packages for com3
 git clone https://github.com/pwri-opera/com3_ros.git "$WS_SRC/opera/common/com3_ros"
 
 # Install the package for OperaSim-PhysX
@@ -141,6 +153,15 @@ git clone https://github.com/pwri-opera/zx200_ros2.git \
 git clone https://github.com/pwri-opera/ic120_ros2.git "$WS_SRC/opera/ic120/ic120_ros2"
 git clone https://github.com/pwri-opera/gnss_localizer_ros2.git "$WS_SRC/opera/common/gnss_localizer_ros2"
 
+# Install packages for OPERA-compatible crawler dump MST110CR
+git clone https://github.com/pwri-opera/mst110cr_ros2.git "$WS_SRC/opera/mst110cr/mst110cr_ros2"
+
+# Install packages for OPERA-compatible bulldozer D37PXI-24
+git clone https://github.com/pwri-opera/d37pxi_ros2.git "$WS_SRC/opera/d37pxi/d37pxi_ros2"
+
+# Install packages for opera_tools
+git clone -b main https://github.com/irvs/opera_tools.git "$WS_SRC/opera/opera_tools"
+
 # Setup Moveit! and Nav2
 # install MoveIt!
 sudo apt -y install ros-humble-*moveit*
@@ -153,6 +174,10 @@ sudo apt -y install ros-humble-*tf*
 
 #Commands for error countermeasures
 rm -rf "$WS_SRC"/{ic120,zx200,opera/ROS-TCP-Endpoint}
+
+#Setup Cyclone-DDS
+sudo apt install -y ros-humble-rmw-cyclonedds-cpp
+echo 'export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp' >> ~/.bashrc
 
 #Build the workspace 
 cd ~/ros2-tms-for-construction_ws

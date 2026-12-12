@@ -1,0 +1,9 @@
+# Goal
+string machinename
+string taskname
+---
+# Result
+bool success
+---
+# Feedback
+float64 current_error

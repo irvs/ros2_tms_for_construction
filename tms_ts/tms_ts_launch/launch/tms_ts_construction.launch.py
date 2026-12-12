@@ -49,193 +49,202 @@ def generate_launch_description():
                                "task_id": LaunchConfiguration('task_id')}]), # You must define task_id that you want to execute. Default task_id is 2.
             
             
-            # subtasks
+            # primitives
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_excavator_change_pose',
+                  package='tms_ts_primitive', 
+                  executable='wait_for_ur',
+                  output='screen',
+                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+                  namespace='mst110cr'),
+            
+            Node(
+                  package='tms_ts_primitive', 
+                  executable='wait_for_ur',
+                  output='screen',
+                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+                  namespace='zx200'),
+
+            Node(
+                  package='tms_ts_primitive', 
+                  executable='primitive_excavator_change_pose_plan',
+                  output='screen',
+                  namespace = 'zx200'),   
+            Node(
+                  package='tms_ts_primitive',
+                  executable='primitive_excavator_change_pose_execute_from_plan',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace = 'zx200'),
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_excavator_excavate_simple',
+                  package='tms_ts_primitive',
+                  executable='primitive_excavator_change_pose_execute_from_plan_retime',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace = 'zx200'),
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_excavator_excavate_simple_plan',
+                  package='tms_ts_primitive',
+                  executable='primitive_excavator_follow_waypoints',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace = 'zx200'),
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_excavator_release_simple',
+                  package='tms_ts_primitive',
+                  executable='primitive_excavator_navigate_anywhere',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace = 'zx200'),
             Node(
-                  package='tms_ts_subtask',
-                  executable='subtask_excavator_follow_waypoints',
+                  package='tms_ts_primitive',
+                  executable='primitive_excavator_navigate_through_poses',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace = 'zx200'),
-            Node(
-                  package='tms_ts_subtask',
-                  executable='subtask_excavator_navigate_anywhere',
-                  output='screen',
-                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
-                  namespace = 'zx200'),
-            Node(
-                  package='tms_ts_subtask',
-                  executable='subtask_excavator_navigate_through_poses',
-                  output='screen',
-                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
-                  namespace = 'zx200'),
+            # Node(
+            #       package='tms_ts_primitive',
+            #       executable='excavator_scene_manager',
+            #       output='screen',
+            #       namespace = 'zx200',
+            #       parameters=[{"model_name": "zx200", "root_record_name": "collision_objects_shimiz", "planning_frame": "base_link"}]),
             
             # sample ###
             #ic120用
-            Node(
-                  package='tms_ts_subtask',
-                  executable='subtask_crawlerdump_follow_waypoints',
-                  output='screen',
-                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
-                  namespace='ic120'),
-            Node(
-                  package='tms_ts_subtask',
-                  executable='subtask_crawlerdump_navigate_anywhere',
-                  output='screen',
-                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
-                  namespace='ic120'),
-            Node(
-                  package='tms_ts_subtask',
-                  executable='subtask_crawlerdump_navigate_through_poses',
-                  output='screen',
-                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
-                  namespace='ic120'),
-            Node(
-                  package='tms_ts_subtask',
-                  executable='subtask_crawlerdump_release_soil',
-                  output='screen',
-                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
-                  namespace='ic120'),
+            # Node(
+            #       package='tms_ts_primitive',
+            #       executable='primitive_crawlerdump_follow_waypoints',
+            #       output='screen',
+            #       parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+            #       namespace='ic120'),
+            # Node(
+            #       package='tms_ts_primitive',
+            #       executable='primitive_crawlerdump_navigate_anywhere',
+            #       output='screen',
+            #       parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+            #       namespace='ic120'),
+            # Node(
+            #       package='tms_ts_primitive',
+            #       executable='primitive_crawlerdump_navigate_through_poses',
+            #       output='screen',
+            #       parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+            #       namespace='ic120'),
+            # Node(
+            #       package='tms_ts_primitive',
+            #       executable='primitive_crawlerdump_release_soil',
+            #       output='screen',
+            #       parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+            #       namespace='ic120'),
             
 
             # mst2200用
             # Node(
-            #       package='tms_ts_subtask', 
-            #       executable='subtask_crawlerdump_follow_waypoints',
+            #       package='tms_ts_primitive', 
+            #       executable='primitive_crawlerdump_follow_waypoints',
             #       output='screen',
             #       parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
             #       namespace='mst2200'),
             # Node(
-            #       package='tms_ts_subtask', 
-            #       executable='subtask_crawlerdump_navigate_anywhere',
+            #       package='tms_ts_primitive', 
+            #       executable='primitive_crawlerdump_navigate_anywhere',
             #       output='screen',
             #       parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
             #       namespace='mst2200'),
             # Node(
-            #       package='tms_ts_subtask', 
-            #       executable='subtask_crawlerdump_navigate_through_poses',
+            #       package='tms_ts_primitive', 
+            #       executable='primitive_crawlerdump_navigate_through_poses',
             #       output='screen',
             #       parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
             #       namespace='mst2200'),
             # Node(
-            #       package='tms_ts_subtask', 
-            #       executable='subtask_crawlerdump_release_soil',
+            #       package='tms_ts_primitive', 
+            #       executable='primitive_crawlerdump_release_soil',
             #       output='screen',
             #       parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
             #       namespace='mst2200'),
             # Node(
-            #       package = 'tms_ts_subtask',
-            #       executable='subtask_crawlerdump_swing_align_to_heading',
+            #       package = 'tms_ts_primitive',
+            #       executable='primitive_crawlerdump_swing_align_to_heading',
             #       output='screen',
             #       parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
             #       namespace='mst2200'), 
 
             #MST110CR
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_crawlerdump_follow_path',
+                  package='tms_ts_primitive', 
+                  executable='primitive_crawlerdump_follow_path',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace='mst110cr'),
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_crawlerdump_follow_waypoints',
+                  package='tms_ts_primitive', 
+                  executable='primitive_crawlerdump_follow_waypoints',
+                  output='screen',
+                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+                  namespace='mst110cr'),       
+            Node(
+                  package='tms_ts_primitive', 
+                  executable='primitive_crawlerdump_navigate_anywhere',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace='mst110cr'),
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_crawlerdump_follow_waypoints',
-                  output='screen',
-                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
-                  namespace='mst110cr'),            
-            Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_crawlerdump_navigate_anywhere',
+                  package='tms_ts_primitive', 
+                  executable='primitive_crawlerdump_navigate_through_poses',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace='mst110cr'),
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_crawlerdump_navigate_through_poses',
-                  output='screen',
-                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
-                  namespace='mst110cr'),
-            Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_crawlerdump_release_soil',
+                  package='tms_ts_primitive', 
+                  executable='primitive_crawlerdump_release_soil',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace='mst110cr'),      
             Node(
-                  package = 'tms_ts_subtask',
-                  executable='subtask_crawlerdump_swing',
+                  package = 'tms_ts_primitive',
+                  executable='primitive_crawlerdump_swing',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace='mst110cr'), 
             Node(
-                  package = 'tms_ts_subtask',
-                  executable='subtask_crawlerdump_swing_align_to_heading',
+                  package = 'tms_ts_primitive',
+                  executable='primitive_crawlerdump_swing_align_to_heading',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace='mst110cr'), 
             Node(
-                  package = 'tms_ts_subtask',
-                  executable='subtask_crawlerdump_compute_path_to_pose',
+                  package = 'tms_ts_primitive',
+                  executable='primitive_crawlerdump_compute_path_to_pose',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time'),
                                  'output_model_name': 'mst110cr',
                                  'output_record_name': 'computed_path_autogenerated'}],
-                  namespace='mst110cr'), 
+                  namespace='mst110cr',
+                  remappings=[('planwritten', '/planwritten')]
+                  ), 
             
             #D37PXI
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_bulldozer_blade_control',
+                  package='tms_ts_primitive', 
+                  executable='primitive_bulldozer_blade_control',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace='d37pxi_24'),
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_bulldozer_follow_waypoints',
+                  package='tms_ts_primitive', 
+                  executable='primitive_bulldozer_follow_waypoints',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace='d37pxi_24'),
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_bulldozer_navigate_anywhere',
+                  package='tms_ts_primitive', 
+                  executable='primitive_bulldozer_navigate_anywhere',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace='d37pxi_24'),
             Node(
-                  package='tms_ts_subtask', 
-                  executable='subtask_bulldozer_navigate_through_poses',
+                  package='tms_ts_primitive', 
+                  executable='primitive_bulldozer_navigate_through_poses',
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
-                  namespace='d37pxi_24'),     
+                  namespace='d37pxi_24'),               
 
             # Node(
             #       package='tms_sp_sensing', 
@@ -284,8 +293,34 @@ def generate_launch_description():
                   ),
             Node(
                   package="tms_db_manager", 
+                  executable="tms_db_reader_subtask",
+                  output='screen'
+                  ),
+            Node(
+                  package="tms_db_manager", 
                   executable="tms_db_reader_param",
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+                  output='screen'
+                  ),
+
+            #for preview
+            Node(
+                  package="tms_ur_construction",
+                  executable="tms_ur_plan_reader",
+                  output="screen",
+                  remappings=[("planwritten", "/planwritten"), 
+                              ("~/output/plan", "/output/mst110cr_plan"), 
+                              ("~/output/joint_plan", "/output/zx200_joint_plan"),
+                  ],
+                  ),
+            # Node(
+            #       package="tms_ur_construction",
+            #       executable="tms_ur_parameter_viz",
+            #       output="screen",
+            #       ),
+            Node(
+                  package="tms_db_manager", 
+                  executable="tms_db_reader",
                   output='screen'
                   ),
       ])
