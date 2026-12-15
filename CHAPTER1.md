@@ -26,7 +26,7 @@ sudo systemctl start mongod
 sudo systemctl start mongod
 cd ~/ros2-tms-for-construction_ws/src/ros2_tms_for_construction/demo
 unzip rostmsdb_collections.zip
-mongorestore dump
+mongorestore rostmsdb_collections/dump
 ```
 
 ---

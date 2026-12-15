@@ -52,6 +52,11 @@ NodeStatus LeafNodeExcavator::tick()
     {
       return NodeStatus::FAILURE;
     }
+
+    // このノードが実行されていない間に届いたスキップ要求は無効にする
+    callback_group_executor_.spin_some();
+    skip_requested_ = false;
+
     LeafNodeBase::send_new_goal();
   }
 
@@ -110,6 +115,12 @@ NodeStatus LeafNodeExcavator::tick()
       }
 
       callback_group_executor_.spin_some();
+
+      // ユーザーからスキップ要求があれば、primitiveをcancelしてSUCCESSを返す
+      if (skip_requested_ && !goal_result_available_)
+      {
+        return skip_and_succeed();
+      }
 
       if (!goal_result_available_)
       {
