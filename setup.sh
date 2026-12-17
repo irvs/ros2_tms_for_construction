@@ -72,7 +72,7 @@ python3 -m pip install -r requirements.txt --quiet --no-input
 sudo systemctl start mongod
 cd ~/ros2-tms-for-construction_ws/src/ros2_tms_for_construction/demo
 unzip rostmsdb_collections.zip
-mongorestore --drop dump
+mongorestore --drop rostmsdb_collections/dump
 
 #Setup BehaviorTree.cpp
 sudo apt install -y libzmq3-dev libboost-dev libncurses5-dev libncursesw5-dev
@@ -136,7 +136,7 @@ mkdir -p \
   "$WS_SRC/opera/opera_tools"
 
 # Install tms_if_for_opera
-git clone -b feature/primitive https://github.com/irvs/tms_if_for_opera.git "$WS_SRC/tms_if_for_opera"
+git clone -b main https://github.com/irvs/tms_if_for_opera.git "$WS_SRC/tms_if_for_opera"
 
 # Install packages for com3
 git clone https://github.com/pwri-opera/com3_ros.git "$WS_SRC/opera/common/com3_ros"

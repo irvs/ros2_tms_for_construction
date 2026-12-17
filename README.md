@@ -31,6 +31,132 @@ Project page: [https://sip-icas-project.org/](https://sip-icas-project.org/)
 
 ![](docs/ros2_tms_for_construction_architecture_2.png)
 
+## Major Changes (December 2026)
+
+The `feature/primitive` branch has been merged into `main` ([#109](https://github.com/irvs/ros2_tms_for_construction/pull/109)). The way tasks are described has changed, and **task data and Behavior Trees (BTs) created before this merge do not run as they are**. If you are updating an existing environment, see [Migrating from the previous version](#migrating-from-the-previous-version).
+
+### Task → Subtask → Primitive hierarchy
+
+Previously, a task was a BT that directly combined "subtasks", each of which was a C++ node that moved a machine. These nodes are now called **primitives**, and the word **subtask** now means a reusable BT that groups primitives, like a function.
+
+| Layer | Role | Implementation | Stored in (`rostmsdb`) |
+| --- | --- | --- | --- |
+| Task | The whole job, started by `task_id` | BT (XML) combining subtasks and primitives | `task` collection |
+| Subtask | A reusable procedure with parameters, such as "excavate and release" | BT (XML) combining primitives and other subtasks | `subtask` collection |
+| Primitive | A single machine motion, such as "follow waypoints" or "swing" | ROS 2 action server (C++) in [tms_ts_primitive](tms_ts/tms_ts_primitive/) | - |
+
+A new procedure can therefore be added by writing a BT. C++ is needed only for a new kind of machine motion.
+
+Primitives are called from a BT through `LeafNodeExcavator`, `LeafNodeCrawlerDump` and `LeafNodeBulldozer`. They are implemented per machine type, and `model_name` selects the target machine (the ROS namespace of the primitive).
+
+#### Defining a subtask
+
+Write the values to be passed in as `$name$`. This is the main part of [subtask_dump_release.xml](tms_ts/tms_ts_manager/config/subtask/CrawlerDump/subtask_dump_release.xml):
+
+```xml
+<Sequence>
+    <Action ID="LeafNodeCrawlerDump" model_name="$model_name$" primitive_name="primitive_crawlerdump_release_soil" read_direction="" record_name="$dump_up_angle$"/>
+    <Delay delay_msec="$time$">
+        <Action ID="LeafNodeCrawlerDump" model_name="$model_name$" primitive_name="primitive_crawlerdump_release_soil" read_direction="" record_name="$dump_down_angle$"/>
+    </Delay>
+</Sequence>
+```
+
+#### Calling a subtask
+
+Use the `ExecuteSubtask` node, and pass additional parameters to `subtask_parameters` in the form `key:value,key:value`:
+
+```xml
+<Action ID="ExecuteSubtask" model_name="mst110cr" subtask_name="subtask_dump_release"
+        subtask_parameters="dump_up_angle:release_angle_up,dump_down_angle:release_angle_down,time:5000"
+        machine_record_name="" terminate_condition=""/>
+```
+
+When a task starts, the task scheduler replaces each `ExecuteSubtask` with the subtask's BT read from the database, and then executes the resulting single tree. Note the following:
+
+- Subtasks can call other subtasks, up to 10 levels of nesting.
+- If a subtask is not in the database, the task is not started.
+- A `$name$` that is not given a value is replaced with `none`, and a warning is logged.
+- Values in `subtask_parameters` cannot contain `,`, and no attribute of `ExecuteSubtask` can contain `/`.
+- The tree ID of a subtask must be `BehaviorTree`.
+
+#### Registering a subtask
+
+Save the XML file under [tms_ts_manager/config](tms_ts/tms_ts_manager/config/) and run the following commands. The file name without its directory becomes the `subtask_name`.
+
+```
+cd ~/ros2-tms-for-construction_ws
+colcon build --packages-select tms_ts_manager && source install/setup.bash
+ros2 run tms_ts_manager subtask_generator.py --ros-args -p bt_tree_xml_file_name:=subtask/CrawlerDump/subtask_dump_release
+```
+
+> **Note**
+>
+> To update a registered subtask, delete the old document from the `subtask` collection first (e.g., with MongoDB Compass). Otherwise, two documents with the same name remain and the old one may be executed.
+
+Tasks are registered with `task_generator.py` as before ([Chapter 3](CHAPTER3.md)). Subtask definitions are in [config/subtask](tms_ts/tms_ts_manager/config/subtask/), and tasks that call them are in [config/execute_subtask](tms_ts/tms_ts_manager/config/execute_subtask/).
+
+### Other important changes
+
+- **Excavator motions are split into planning and execution.** `primitive_excavator_change_pose_plan` plans a motion and saves it to the database, and `primitive_excavator_change_pose_execute_from_plan` executes it. Plans can be chained with `previous_target_record_name`, and listing several records separated by commas in `target_record_name` executes them as one continuous motion. The former excavate, release, gather and level nodes are replaced by subtasks built from these two primitives.
+
+- **Task schedulers can be launched per machine.** `tms_ts_machine_excavater.launch.py`, `tms_ts_machine_crawlerdunp.launch.py` and `tms_ts_machine_bulldozer.launch.py` start only the nodes for one machine:
+
+    ```
+    ros2 launch tms_ts_launch tms_ts_machine_crawlerdunp.launch.py robot_name:=<machine name> task_ids:='[<task_id>]'
+    ```
+
+    With these files, the Groot ports depend on the task: the publisher port is `1665 + task_id` and the server port is `1776 + task_id`.
+
+- **The BT is now ticked at 10 Hz.** It was previously ticked without any wait, so do not rely on BT nodes reacting faster than 100 ms.
+
+- **More logic can be written in the BT.** Nodes were added for reading, writing and searching arrays and values in MongoDB, for calculation, and for waiting. `ConditionalExpression` can also compare strings. All nodes are listed in [additional_nodes.xml](tms_ts/tms_ts_manager/config/additional_nodes.xml).
+
+### Migrating from the previous version
+
+1. **Install the added dependencies.** GTK 3 is now required for the build, and `opera_tools` and the packages for MST110CR and D37PXi-24 were added. See [setup.md](setup.md).
+
+2. **Update `tms_if_for_opera`.** The excavator action definitions were unified into `TmsRpExcavator.action`, so older versions of `tms_if_for_opera` are not compatible. Use the latest `main` branch.
+
+    ```
+    cd ~/ros2-tms-for-construction_ws/src/tms_if_for_opera
+    git switch main && git pull
+    ```
+
+3. **Remove the old package and rebuild.** `tms_ts_subtask` was replaced by `tms_ts_primitive`.
+
+    ```
+    cd ~/ros2-tms-for-construction_ws
+    rm -rf build/tms_ts_subtask install/tms_ts_subtask
+    colcon build && source install/setup.bash
+    ```
+
+4. **Update the database.** The `subtask` collection is now required, and the `task_id`s of the provided tasks have changed.
+
+    ```
+    cd ~/ros2-tms-for-construction_ws/src/ros2_tms_for_construction/demo
+    unzip rostmsdb_collections.zip
+    mongorestore --drop rostmsdb_collections/dump
+    ```
+
+    > **Warning**
+    >
+    > `--drop` deletes the existing collections of the same names before restoring. Back up your own tasks and parameters with `mongodump` first.
+
+    Then specify one of the provided tasks (1 to 8) with `task_id:=<task_id>` when launching. The default value in `tms_ts_construction.launch.py` (44) is not included in this data.
+
+5. **Rewrite your own BTs and launch files** according to the table below, and register the tasks again.
+
+    | Before | After |
+    | --- | --- |
+    | Package `tms_ts_subtask` | `tms_ts_primitive` |
+    | Executables `subtask_<machine>_<motion>` | `primitive_<machine>_<motion>` |
+    | Port `subtask_name` of `LeafNode*` | `primitive_name` |
+    | Port `record_name` of `LeafNodeExcavator` | `target_record_name` (and `previous_target_record_name`) |
+    | Node `BlackboardValueReaderMongo` | `MongoValueReader` |
+    | `subtask_excavator_change_pose` | `primitive_excavator_change_pose_plan` + `primitive_excavator_change_pose_execute_from_plan` |
+    | `subtask_excavator_excavate_simple`, `_release_simple`, `_gather`, `_level` | Subtasks in [config/subtask/Excavator](tms_ts/tms_ts_manager/config/subtask/Excavator/) |
+
 ## Setup
 There are two ways to set up ROS2-TMS for Construction: by entering individual commands directly or by using scripts.  
 It is recommended to use **Cyclone DDS** as the RMW.
@@ -117,13 +243,13 @@ ROS2-TMS-FOR-CONSTRUCTION consists of the following packages. The details of eac
 
 - [tms_ts_primitive](tms_ts/tms_ts_primitive/)
 
-  tms_ts_primitive is a package included in primitives.
+  tms_ts_primitive is a package that contains primitives, the nodes that execute individual motions of construction machinery, and the utility nodes used in Behavior Trees.
   
   If you want to implement new primitives, please refer programs in the tms_ts_primitive directory.
 
 - [tms_ts_manager](tms_ts/tms_ts_manager/)
 
-  tms_ts_manager is a package that contains the main program of task schedular.
+  tms_ts_manager is a package that contains the main program of task schedular, the Behavior Tree files of tasks and subtasks, and the scripts to register them in the database.
 
 - [sensing_msgs](tms_ts/sensing_msgs/)
   

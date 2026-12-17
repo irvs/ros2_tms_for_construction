@@ -22,17 +22,29 @@ The summary of the task data currently stored in the database is as follows:
 
 | task_id | The contents of the task | Used machine |
 | ------------ | -------- | ---- |
-| 1 | Excavate and load the soil once using the zx200 | zx200(MoveIt!) |
-| 2 | Excavate and load the soil four times using the zx200 | zx200(MoveIt!) |
-| 3 | The ic120 navigates along the route between two points | ic120(Nav2) |
-| 4 | The ic120 makes two round trips between the loading point and the dumping point | ic120(Nav2) |
-| 5 | Excavate and load the soil using the zx200, then transport it with the ic120 (2 trips) | zx200(MoveIt!) and ic120(Nav2) |
+| 1 | Excavate and release the soil once using the zx200. Excavation and release are executed as two separate motions | zx200(MoveIt!) |
+| 2 | Excavate and release the soil once using the zx200, as one continuous motion | zx200(MoveIt!) |
+| 3 | Excavate and release the soil twice at each of two positions using the zx200, moving between the positions (2 cycles, 8 times in total) | zx200(MoveIt! and Nav2) |
+| 4 | The mst110cr makes one round trip along the route between two points | mst110cr(Nav2) |
+| 5 | The mst110cr travels to the leveling area, dumps the soil and returns (1 trip) | mst110cr(Nav2, swing and vessel) |
+| 6 | The mst110cr raises its vessel, waits for 5 seconds and lowers it | mst110cr(vessel) |
+| 7 | Excavate and release the soil using the zx200, then transport and dump it with the mst110cr (2 trips) | zx200(MoveIt!) and mst110cr(Nav2, swing and vessel) |
+| 8 | The d37pxi levels the soil dumped in the leveling area, block by block | d37pxi(Nav2) |
+
+The task files are in [official_registered_tasks](tms_ts/tms_ts_manager/config/official_registered_tasks/), and the number in each file name is the task_id.
+
+> **Note**
+>
+> - Task 3 needs `straight_navigation.xml` of `zx200_straight_navigation`, which is not included in the public [zx200_ros2](https://github.com/pwri-opera/zx200_ros2). Set `straight_navigation_bt` in the launch file of tms_if_for_opera used in Step3 to the path of this file on your PC.
+> - Task 8 uses the machine name `d37pxi`, but `tms_if_for_opera.launch.py` only starts the nodes for `d37pxi_24`. In Step3, also run `tms_if_for_opera_bulldozer.launch.py` with `robot_name:=d37pxi`, and use the same name in Step2.
+> - Tasks 5, 7 and 8 record which blocks of the leveling area have been filled and leveled in the database (`SAMPLE_BLACKBOARD_d37pxi` in the `parameter` collection), and the next run continues from there. Restore the database as described in [Chapter 1](CHAPTER1.md) to return to the initial state, adding `--drop` to `mongorestore`.
+> - Task 8 waits until soil is dumped in the next block by task 5 or 7, and asks you to click a button before it starts leveling.
 
 
-Additionally, to successfully execute the tasks in the table above, it is necessary to pre-launch the ROS2 packages for zx200 and ic120 prepared on the OPERA. Because the packages to launch differ for cases involving the operation of zx200 and ic120, the procedures are explained separately below.
+Additionally, to successfully execute the tasks in the table above, it is necessary to pre-launch the ROS2 packages prepared on the OPERA for the machines used in the task. The procedures are explained below.
 
 
-#### Packages for operating OPERA-compatible IC120 on the OperaSim-PhysX using Nav2! and MoveIt! (task_id: )
+#### Packages for operating OPERA-compatible machines on the OperaSim-PhysX using Nav2 and MoveIt!
 
 
 #### Step1 

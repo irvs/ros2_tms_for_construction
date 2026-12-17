@@ -99,6 +99,12 @@ def generate_launch_description():
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace = 'zx200'),
+            Node(
+                  package='tms_ts_primitive', 
+                  executable='primitive_excavator_follow_straight',
+                  output='screen',
+                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+                  namespace='zx200'),
             # Node(
             #       package='tms_ts_primitive',
             #       executable='excavator_scene_manager',
@@ -245,6 +251,18 @@ def generate_launch_description():
                   output='screen',
                   parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
                   namespace='d37pxi_24'),               
+            Node(
+                  package='tms_ts_primitive', 
+                  executable='primitive_bulldozer_navigate_anywhere',
+                  output='screen',
+                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+                  namespace='d37pxi'),
+            Node(
+                  package='tms_ts_primitive', 
+                  executable='primitive_bulldozer_follow_waypoints',
+                  output='screen',
+                  parameters = [{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+                  namespace='d37pxi'),
 
             # Node(
             #       package='tms_sp_sensing', 
